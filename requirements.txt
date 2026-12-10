@@ -42,6 +42,7 @@ uvicorn>=0.32
 
 # Rich text editor
 django-ckeditor-5>=0.2.0
+django-ckeditor>=6.7.4
 
 # Certificate of Authenticity
 reportlab>=4.0
