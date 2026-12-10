@@ -1,0 +1,339 @@
+{% extends "luxe_base.html" %}
+{% load static %}
+{% block title %}Artist – {{ profile_user.full_name }}{% endblock %}
+{% block meta %}
+  <meta name="description" content="{{ profile_user.full_name }}, {{ profile_user.specialty|default:'artist' }} based in {{ profile_user.location|default:'Milton Keynes, UK' }} with {{ total_artworks }} works spanning multiple styles.">
+  <link rel="canonical" href="{{ meta.canonical }}">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Artist – {{ profile_user.full_name }}">
+  <meta property="og:description" content="{{ profile_user.bio|truncatechars:150|default:'A visionary artist whose work transcends boundaries.' }}">
+  <meta property="og:url" content="{{ meta.canonical }}">
+  <meta property="og:site_name" content="{{ meta.site_name }}">
+  <meta property="og:locale" content="en_US">
+  {% if profile_user.profile_picture %}<meta property="og:image" content="{{ profile_user.profile_picture.url }}">{% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="{{ meta.twitter_handle }}">
+  <meta name="twitter:title" content="Artist – {{ profile_user.full_name }}">
+  <meta name="twitter:description" content="{{ profile_user.bio|truncatechars:150|default:'A visionary artist whose work transcends boundaries.' }}">
+  {% if profile_user.profile_picture %}<meta name="twitter:image" content="{{ profile_user.profile_picture.url }}">{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen pt-32 pb-20">
+
+  <!-- HERO SECTION -->
+  <div class="max-w-7xl mx-auto px-8 mb-32">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <div data-animate="fade-up" class="order-2 lg:order-1">
+        <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-6">The Artist</p>
+        <h1 class="text-5xl md:text-7xl font-display text-white leading-[1.05] mb-8">{{ profile_user.full_name }}</h1>
+        {% if profile_user.specialty %}
+          <p class="text-luxury-gold/80 text-sm uppercase tracking-[0.25em] mb-6">{{ profile_user.specialty }}</p>
+        {% endif %}
+        <p class="text-gray-400 text-lg font-light leading-[1.9] mb-10">
+          {{ profile_user.bio|default:'A visionary artist whose work transcends boundaries — blending classical technique with contemporary soul.' }}
+        </p>
+        <div class="flex flex-wrap gap-12 mb-10">
+          <div class="text-center">
+            <p class="text-4xl font-display gold-text">{{ total_artworks }}+</p>
+            <p class="text-gray-600 text-xs uppercase tracking-[0.2em] mt-2">Works Created</p>
+          </div>
+          <div class="text-center">
+            <p class="text-4xl font-display gold-text">{{ profile_user.years_experience|default:"5" }}</p>
+            <p class="text-gray-600 text-xs uppercase tracking-[0.2em] mt-2">Years Active</p>
+          </div>
+          <div class="text-center">
+            <p class="text-4xl font-display gold-text">{{ total_views }}+</p>
+            <p class="text-gray-600 text-xs uppercase tracking-[0.2em] mt-2">Total Views</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 pt-6 border-t border-luxury-border">
+          {% if profile_user.location %}
+          <div class="flex items-center gap-3 text-gray-500 text-sm">
+            <i class="fas fa-map-marker-alt text-luxury-gold"></i>
+            <span>{{ profile_user.location }}</span>
+          </div>
+          {% endif %}
+          {% if profile_user.phone %}
+          <a href="tel:{{ profile_user.phone }}" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">
+            <i class="fas fa-phone text-luxury-gold"></i>
+            <span>{{ profile_user.phone }}</span>
+          </a>
+          {% endif %}
+          <a href="mailto:{{ profile_user.email }}" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">
+            <i class="fas fa-envelope text-luxury-gold"></i>
+            <span>{{ profile_user.email }}</span>
+          </a>
+          {% if profile_user.website %}
+          <a href="{{ profile_user.website }}" target="_blank" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">
+            <i class="fas fa-globe text-luxury-gold"></i>
+            <span>Website</span>
+          </a>
+          {% endif %}
+          {% if profile_user.instagram_handle %}
+          <a href="https://instagram.com/{{ profile_user.instagram_handle }}" target="_blank" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">
+            <i class="fab fa-instagram text-luxury-gold"></i>
+            <span>@{{ profile_user.instagram_handle }}</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <div data-animate="scale-in" class="order-1 lg:order-2">
+        <div class="relative">
+          <div class="aspect-[3/4] rounded-2xl overflow-hidden bg-luxury-card glow-border">
+            {% if profile_user.profile_picture %}
+              <img src="{{ profile_user.profile_picture.url }}" alt="{{ profile_user.full_name }}" class="w-full h-full object-cover">
+            {% else %}
+              <div class="w-full h-full flex items-center justify-center">
+                <div class="text-center">
+                  <div class="text-8xl mb-4 opacity-20">&#128100;</div>
+                  <p class="text-gray-600 font-display text-xl">{{ profile_user.full_name }}</p>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+          <div class="absolute -bottom-4 -right-4 w-32 h-32 border border-luxury-gold/20 rounded-2xl -z-10"></div>
+          <div class="absolute -top-4 -left-4 w-24 h-24 bg-luxury-gold/5 rounded-2xl -z-10"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARTISTIC PHILOSOPHY -->
+  {% if philosophy %}
+  <section class="max-w-5xl mx-auto px-8 mb-32" data-animate="fade-up">
+    <div class="text-center mb-16">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4">Philosophy</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white">Artistic Manifesto</h2>
+      <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-8"></div>
+    </div>
+    <div class="glass-glow rounded-3xl p-10 md:p-16 text-center">
+      <blockquote class="text-2xl md:text-3xl font-display text-white/90 leading-[1.6] italic font-light">
+        "{{ philosophy.statement|safe }}"
+      </blockquote>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- TIMELINE -->
+  {% if timeline_events %}
+  <section class="max-w-4xl mx-auto px-8 mb-32">
+    <div class="text-center mb-16" data-animate="fade-up">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4">Journey</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white">Timeline</h2>
+      <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-8"></div>
+    </div>
+    <div class="relative pl-8" data-animate="fade-up">
+      <div class="timeline-line"></div>
+      {% for event in timeline_events %}
+      <div class="timeline-item mb-12 last:mb-0" data-animate="fade-up">
+        <div class="timeline-dot"></div>
+        <div class="ml-8">
+          <span class="text-luxury-gold text-sm font-medium tracking-wider">{{ event.year }}</span>
+          <h4 class="text-white font-display text-xl mt-2">{{ event.title }}</h4>
+          {% if event.description %}
+          <p class="text-gray-500 text-sm mt-3 leading-relaxed">{{ event.description }}</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- STUDIO PHOTOGRAPHY -->
+  {% if studio_photos %}
+  <section class="max-w-7xl mx-auto px-8 mb-32">
+    <div class="text-center mb-16" data-animate="fade-up">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4">Inside the Studio</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white">Studio</h2>
+      <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-8"></div>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
+      {% for photo in studio_photos %}
+      <div class="gallery-item group">
+        <div class="img-container aspect-[4/3] rounded-2xl overflow-hidden bg-luxury-card">
+          <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Studio photo' }}" class="w-full h-full object-cover">
+        </div>
+        {% if photo.caption %}
+        <div class="info rounded-2xl">
+          <p class="text-white text-sm font-light">{{ photo.caption }}</p>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- EXHIBITIONS -->
+  {% if exhibitions %}
+  <section class="max-w-5xl mx-auto px-8 mb-32">
+    <div class="text-center mb-16" data-animate="fade-up">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4">Showings</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white">Exhibition History</h2>
+      <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-8"></div>
+    </div>
+    <div class="space-y-6 stagger-children">
+      {% for ex in exhibitions %}
+      <div class="luxe-card rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
+        <div class="md:w-20 shrink-0">
+          <span class="text-luxury-gold text-sm font-medium tracking-wider">{{ ex.year }}</span>
+        </div>
+        <div class="flex-1">
+          <h4 class="text-white font-display text-lg">{{ ex.title }}</h4>
+          {% if ex.venue %}<p class="text-gray-500 text-sm mt-1">{{ ex.venue }}</p>{% endif %}
+          {% if ex.description %}<p class="text-gray-600 text-sm mt-2 leading-relaxed">{{ ex.description }}</p>{% endif %}
+        </div>
+        {% if ex.link %}
+        <a href="{{ ex.link }}" target="_blank" class="shrink-0 text-luxury-gold hover:text-luxury-gold-light text-sm transition-colors duration-300">View <i class="fas fa-arrow-right ml-1 text-xs"></i></a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- AWARDS & RECOGNITION -->
+  {% if awards %}
+  <section class="max-w-5xl mx-auto px-8 mb-32">
+    <div class="text-center mb-16" data-animate="fade-up">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4">Recognition</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white">Awards</h2>
+      <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-8"></div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6 stagger-children">
+      {% for award in awards %}
+      <div class="luxe-card rounded-2xl p-6 md:p-8 flex items-start gap-5">
+        <div class="w-12 h-12 shrink-0 rounded-xl bg-luxury-gold/10 flex items-center justify-center text-luxury-gold">
+          <i class="fas fa-trophy"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-3 mb-2">
+            <h4 class="text-white font-display text-base">{{ award.title }}</h4>
+            <span class="text-luxury-gold text-xs font-medium tracking-wider">{{ award.year }}</span>
+          </div>
+          {% if award.description %}<p class="text-gray-500 text-sm leading-relaxed">{{ award.description }}</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- PUBLICATIONS -->
+  {% if publications %}
+  <section class="max-w-5xl mx-auto px-8 mb-32">
+    <div class="text-center mb-16" data-animate="fade-up">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4">Bibliography</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white">Publications</h2>
+      <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-8"></div>
+    </div>
+    <div class="space-y-6 stagger-children">
+      {% for pub in publications %}
+      <div class="luxe-card rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
+        <div class="md:w-20 shrink-0">
+          <span class="text-luxury-gold text-sm font-medium tracking-wider">{{ pub.year }}</span>
+        </div>
+        <div class="flex-1">
+          <h4 class="text-white font-display text-lg">{{ pub.title }}</h4>
+          <p class="text-gray-500 text-sm mt-1">{{ pub.publisher }}</p>
+          {% if pub.description %}<p class="text-gray-600 text-sm mt-2 leading-relaxed">{{ pub.description }}</p>{% endif %}
+        </div>
+        {% if pub.link %}
+        <a href="{{ pub.link }}" target="_blank" class="shrink-0 text-luxury-gold hover:text-luxury-gold-light text-sm transition-colors duration-300">Read <i class="fas fa-external-link-alt ml-1 text-xs"></i></a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- PRESS MENTIONS -->
+  {% if press_mentions %}
+  <section class="max-w-5xl mx-auto px-8 mb-32">
+    <div class="text-center mb-16" data-animate="fade-up">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4">Press</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white">Press Mentions</h2>
+      <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-8"></div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6 stagger-children">
+      {% for pm in press_mentions %}
+      <div class="luxe-card rounded-2xl p-6 md:p-8 flex items-start gap-5">
+        <div class="w-12 h-12 shrink-0 rounded-xl bg-luxury-gold/10 flex items-center justify-center text-luxury-gold">
+          <i class="fas fa-newspaper"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-luxury-gold text-xs font-medium tracking-wider">{{ pm.publication_name }}</span>
+            <span class="text-gray-600 text-xs">{{ pm.year }}</span>
+          </div>
+          <h4 class="text-white font-display text-base mb-2">{{ pm.title }}</h4>
+          {% if pm.description %}<p class="text-gray-500 text-sm leading-relaxed">{{ pm.description }}</p>{% endif %}
+          {% if pm.link %}
+          <a href="{{ pm.link }}" target="_blank" class="inline-flex items-center gap-1 text-luxury-gold hover:text-luxury-gold-light text-xs mt-3 transition-colors duration-300">Read Article <i class="fas fa-arrow-right ml-1 text-xs"></i></a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- FEATURED WORKS -->
+  <section class="max-w-7xl mx-auto px-8">
+    <div class="text-center mb-16" data-animate="fade-up">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4">Collection</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white">Featured Works</h2>
+      <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-8"></div>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8 stagger-children">
+      {% for artwork in featured_artworks|slice:":3" %}
+      <a href="{% url 'gallery:detail' artwork.slug %}" class="artwork-card group relative rounded-2xl overflow-hidden block">
+        <div class="aspect-square img-zoom">
+          <img src="{{ artwork.thumbnail_url }}" alt="{{ artwork.title }}" class="w-full h-full object-cover">
+          <div class="glow-overlay"></div>
+        </div>
+        <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/90 via-black/60 to-transparent">
+          <h3 class="text-white font-display text-lg">{{ artwork.title }}</h3>
+          <p class="text-gray-400 text-xs mt-1">{{ artwork.get_category_display }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<style>
+  .timeline-line {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(212, 175, 55, 0.5), rgba(212, 175, 55, 0.1));
+  }
+  .timeline-item {
+    position: relative;
+  }
+  .timeline-dot {
+    position: absolute;
+    left: -5px;
+    top: 4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #d4af37;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+  }
+  .glow-border {
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.08), 0 0 60px rgba(212, 175, 55, 0.04);
+  }
+  .gold-text {
+    background: linear-gradient(135deg, #d4af37, #e8c76a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "luxe_base.html" %}
+{% load static %}
+{% block title %}Payment Cancelled – DukeVadis{% endblock %}
+{% block meta %}
+  <meta name="description" content="Your payment was cancelled.">
+  <link rel="canonical" href="{{ meta.canonical }}">
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center pt-20 pb-20">
+  <div class="max-w-lg mx-auto px-6 text-center" data-animate="fade-up">
+    <!-- Cancelled Icon -->
+    <div class="w-24 h-24 mx-auto mb-8 rounded-full bg-gray-500/10 flex items-center justify-center">
+      <i class="fas fa-times text-gray-400 text-5xl"></i>
+    </div>
+    
+    <h1 class="text-4xl md:text-5xl font-display text-white mb-4">Payment Cancelled</h1>
+    <p class="text-gray-400 text-lg mb-8">Your payment was cancelled. No charges have been made. You can try again or choose a different payment method.</p>
+    
+    {% if cart.items.count > 0 %}
+    <p class="text-gray-500 mb-6">You still have {{ cart.total_items }} item{{ cart.total_items|pluralize }} in your cart.</p>
+    {% endif %}
+    
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="{% url 'orders:cart' %}" class="btn-outline px-8 py-3 rounded-xl font-accent uppercase tracking-wider">
+        <i class="fas fa-shopping-cart mr-2"></i>Return to Cart
+      </a>
+      <a href="{% url 'gallery:list' %}" class="btn-gold px-8 py-3 rounded-xl font-accent uppercase tracking-wider">
+        <i class="fas fa-eye mr-2"></i>Continue Shopping
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

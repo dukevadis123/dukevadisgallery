@@ -1,0 +1,292 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block title %}Upload Artworks{% endblock %}
+{% block heading %}Upload Artworks{% endblock %}
+{% block subtitle %}Drag & drop images or use the form below{% endblock %}
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="table-container">
+      <div class="table-header"><h6>Quick Upload</h6></div>
+      <div style="padding:1.5rem;">
+        <form action="{% url 'dashboard:upload' %}" method="post" enctype="multipart/form-data" id="uploadForm">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Images <small class="text-muted">(drag & drop or click)</small></label>
+            <div class="dropzone" id="imageDropzone">
+              <div class="dz-message">
+                <div class="upload-icon">&#128247;</div>
+                <p>Drop images here or click to browse</p>
+                <small class="text-muted">JPEG, PNG, WEBP &mdash; Max 10MB each</small>
+              </div>
+            </div>
+            <div id="fileList" class="upload-preview-grid mt-3"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Sunset Overdrive" id="id_title">
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label">Category</label>
+              <select name="category" class="form-select">
+                {% for c in categories %}<option value="{{ c.0 }}">{{ c.1 }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Artwork Type</label>
+              <select name="artwork_type" class="form-select">
+                {% for t in artwork_types %}<option value="{{ t.0 }}">{{ t.1 }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <label class="form-label">Width (cm)</label>
+              <input type="number" name="width" class="form-control" step="0.01" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Height (cm)</label>
+              <input type="number" name="height" class="form-control" step="0.01" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Depth (cm)</label>
+              <input type="number" name="depth" class="form-control" step="0.01" placeholder="Optional">
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <label class="form-label">Base Price (&euro;)</label>
+              <input type="number" name="price" class="form-control" step="0.01" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Year Created</label>
+              <input type="number" name="year_created" class="form-control" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Medium</label>
+              <input type="text" name="medium" class="form-control" placeholder="e.g. Oil on canvas">
+            </div>
+          </div>
+
+          <!-- Original Artwork Section -->
+          <div class="border-top pt-3 mb-3">
+            <h6 class="mb-2">Original Artwork</h6>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label">Original Price</label>
+                <input type="number" name="original_price" class="form-control" step="0.01" placeholder="Leave empty if N/A">
+              </div>
+              <div class="col-6">
+                <label class="form-label">Original Status</label>
+                <select name="original_status" class="form-select">
+                  {% for s in statuses %}<option value="{{ s.0 }}">{{ s.1 }}</option>{% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="form-check mb-2">
+              <input type="checkbox" name="original_available" class="form-check-input" id="id_original_available" value="1" checked>
+              <label class="form-check-label" for="id_original_available">Original available for sale</label>
+            </div>
+          </div>
+
+          <!-- Print Section -->
+          <div class="border-top pt-3 mb-3">
+            <h6 class="mb-2">Print Options</h6>
+            <div class="form-check mb-2">
+              <input type="checkbox" name="has_prints" class="form-check-input" id="id_has_prints" value="1" onchange="togglePrintFields()">
+              <label class="form-check-label" for="id_has_prints">Enable prints for this artwork</label>
+            </div>
+            <div id="printFields" style="display:none;">
+              <div class="row g-2 mb-2">
+                <div class="col-4">
+                  <label class="form-label">Size</label>
+                  <select name="print_size" class="form-select">
+                    {% for s in print_sizes %}<option value="{{ s.0 }}">{{ s.1 }}</option>{% endfor %}
+                  </select>
+                </div>
+                <div class="col-4">
+                  <label class="form-label">Material</label>
+                  <select name="print_material" class="form-select">
+                    {% for m in print_materials %}<option value="{{ m.0 }}">{{ m.1 }}</option>{% endfor %}
+                  </select>
+                </div>
+                <div class="col-4">
+                  <label class="form-label">Finish</label>
+                  <select name="print_finish" class="form-select">
+                    {% for f in print_finishes %}<option value="{{ f.0 }}">{{ f.1 }}</option>{% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="form-label">Print Price (&euro;)</label>
+                  <input type="number" name="print_price" class="form-control" step="0.01">
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Stock Quantity</label>
+                  <input type="number" name="print_stock_quantity" class="form-control" value="0">
+                </div>
+              </div>
+              <div class="row g-2 mb-2">
+                <div class="col-4">
+                  <div class="form-check">
+                    <input type="checkbox" name="limited_edition" class="form-check-input" id="id_limited_edition" value="1">
+                    <label class="form-check-label" for="id_limited_edition">Limited Edition</label>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <input type="number" name="edition_count" class="form-control" placeholder="Edition count">
+                </div>
+                <div class="col-4">
+                  <div class="form-check">
+                    <input type="checkbox" name="signed_prints" class="form-check-input" id="id_signed_prints" value="1">
+                    <label class="form-check-label" for="id_signed_prints">Signed</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3 form-check">
+            <input type="checkbox" name="featured" class="form-check-input" id="id_featured">
+            <label class="form-check-label" for="id_featured">Mark as featured</label>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="3" placeholder="Artwork description..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Upload Artwork</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="table-container">
+      <div class="table-header"><h6>Bulk Upload</h6></div>
+      <div style="padding:1.5rem;">
+        <form action="{% url 'dashboard:bulk_upload' %}" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Select multiple images <small class="text-muted">(all will share the metadata below)</small></label>
+            <input type="file" name="images" multiple accept="image/*" class="form-control">
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label">Category</label>
+              <select name="category" class="form-select">
+                {% for c in categories %}<option value="{{ c.0 }}">{{ c.1 }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Artwork Type</label>
+              <select name="artwork_type" class="form-select">
+                {% for t in artwork_types %}<option value="{{ t.0 }}">{{ t.1 }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <label class="form-label">Price (&euro;)</label>
+              <input type="number" name="price" class="form-control" step="0.01">
+            </div>
+            <div class="col-4">
+              <label class="form-label">Year</label>
+              <input type="number" name="year_created" class="form-control">
+            </div>
+            <div class="col-4">
+              <label class="form-label">Medium</label>
+              <input type="text" name="medium" class="form-control" placeholder="e.g. Oil on canvas">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Common Description</label>
+            <textarea name="description" class="form-control" rows="2" placeholder="Shared description for all uploaded artworks..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Upload All (Bulk)</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-container mt-4">
+      <div class="table-header"><h6>Tips</h6></div>
+      <div style="padding:1.25rem;">
+        <ul class="mb-0" style="font-size:0.9rem;color:#6b7280;">
+          <li>Use <strong>Quick Upload</strong> for individual artworks with full metadata</li>
+          <li>Use <strong>Bulk Upload</strong> when you have many images that share the same category/type</li>
+          <li>Supported formats: JPEG, PNG, WEBP (max 10MB each)</li>
+          <li>Images are automatically optimized and thumbnails are generated</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/dropzone@6.0.0-beta.2/dist/dropzone-min.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dropzone@6.0.0-beta.2/dist/dropzone.css">
+<script>
+function togglePrintFields() {
+  document.getElementById('printFields').style.display = document.getElementById('id_has_prints').checked ? 'block' : 'none';
+}
+Dropzone.autoDiscover = false;
+var myDropzone = new Dropzone('#imageDropzone', {
+  url: '{% url "dashboard:upload" %}',
+  paramName: 'main_image',
+  maxFilesize: 10,
+  acceptedFiles: 'image/jpeg,image/png,image/webp',
+  dictDefaultMessage: '',
+  previewsContainer: '#fileList',
+  previewTemplate: '<div class="upload-preview-item"><img data-dz-thumbnail><button class="remove-btn" data-dz-remove>&times;</button></div>',
+  init: function() {
+    this.on('sending', function(file, xhr, formData) {
+      formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+      formData.append('title', document.getElementById('id_title').value || file.name.split('.')[0]);
+      formData.append('category', document.querySelector('[name=category]').value);
+      formData.append('artwork_type', document.querySelector('[name=artwork_type]').value);
+      formData.append('width', document.querySelector('[name=width]').value || 0);
+      formData.append('height', document.querySelector('[name=height]').value || 0);
+      formData.append('depth', document.querySelector('[name=depth]').value || '');
+      formData.append('price', document.querySelector('[name=price]').value || 0);
+      formData.append('year_created', document.querySelector('[name=year_created]').value || 2026);
+      formData.append('medium', document.querySelector('[name=medium]').value || '');
+      formData.append('description', document.querySelector('[name=description]').value || '');
+      formData.append('featured', document.getElementById('id_featured').checked ? 'on' : '');
+      formData.append('original_price', document.querySelector('[name=original_price]').value || '');
+      formData.append('original_available', document.getElementById('id_original_available').checked ? '1' : '0');
+      formData.append('original_status', document.querySelector('[name=original_status]').value);
+      formData.append('has_prints', document.getElementById('id_has_prints').checked ? '1' : '0');
+      formData.append('print_size', document.querySelector('[name=print_size]').value);
+      formData.append('print_material', document.querySelector('[name=print_material]').value);
+      formData.append('print_finish', document.querySelector('[name=print_finish]').value);
+      formData.append('print_price', document.querySelector('[name=print_price]').value || 0);
+      formData.append('print_stock_quantity', document.querySelector('[name=print_stock_quantity]').value || 0);
+      formData.append('limited_edition', document.getElementById('id_limited_edition').checked ? '1' : '0');
+      formData.append('edition_count', document.querySelector('[name=edition_count]').value || '');
+      formData.append('signed_prints', document.getElementById('id_signed_prints').checked ? '1' : '0');
+      formData.append('is_dropzone', '1');
+    });
+    this.on('success', function(file) {
+      file.previewElement.classList.add('border-success');
+    });
+    this.on('error', function(file, msg) {
+      file.previewElement.classList.add('border-danger');
+      alert('Upload failed: ' + (msg.message || msg));
+    });
+    this.on('queuecomplete', function() {
+      document.querySelectorAll('.upload-preview-item.border-success').forEach(function(el) {
+        var removeBtn = document.createElement('button');
+        removeBtn.className = 'remove-btn';
+        removeBtn.innerHTML = '&#10003;';
+        removeBtn.style.background = '#10b981';
+        el.querySelector('.remove-btn')?.remove();
+        el.appendChild(removeBtn);
+      });
+    });
+  }
+});
+</script>
+{% endblock %}

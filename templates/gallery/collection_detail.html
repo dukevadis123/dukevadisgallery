@@ -1,0 +1,87 @@
+{% extends 'luxe_base.html' %}
+{% load static %}
+
+{% block title %}{{ collection.title }} | DukeVadis Gallery{% endblock %}
+
+{% block content %}
+<section class="pt-28 pb-20">
+  <div class="max-w-7xl mx-auto px-6">
+    <!-- Breadcrumb -->
+    <nav class="mb-8" data-animate="fade-up">
+      <ol class="flex flex-wrap items-center gap-2 text-sm">
+        <li><a href="{% url 'gallery:list' %}" class="text-gray-500 hover:text-luxury-gold transition-colors">Gallery</a></li>
+        <li class="text-gray-600">/</li>
+        <li><a href="{% url 'gallery:collections' %}" class="text-gray-500 hover:text-luxury-gold transition-colors">Collections</a></li>
+        <li class="text-gray-600">/</li>
+        <li class="text-luxury-gold">{{ collection.title }}</li>
+      </ol>
+    </nav>
+
+    <!-- Hero banner -->
+    <div class="relative rounded-2xl overflow-hidden mb-12" data-animate="scale-in">
+      {% if collection.cover_image %}
+        <div class="h-[400px] md:h-[500px] parallax-img">
+          <img src="{{ collection.cover_image.url }}" alt="{{ collection.title }}" class="w-full h-full object-cover">
+        </div>
+      {% else %}
+        <div class="h-[300px] bg-gradient-to-br from-luxury-dark via-luxury-card to-luxury-dark"></div>
+      {% endif %}
+      <div class="absolute inset-0 bg-gradient-to-t from-luxury-black via-luxury-black/40 to-transparent"></div>
+      <div class="absolute bottom-0 left-0 right-0 p-8 md:p-12">
+        <span class="text-luxury-gold text-xs uppercase tracking-[0.25em] font-accent">Collection</span>
+        <h1 class="text-4xl md:text-6xl lg:text-7xl font-display text-white mt-2 mb-4">{{ collection.title }}</h1>
+        {% if artworks %}
+          <p class="text-gray-400">{{ artworks.count }} artwork{{ artworks.count|pluralize }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Description -->
+    {% if collection.description %}
+      <div class="max-w-3xl mx-auto text-center mb-16" data-animate="fade-up">
+        <div class="text-gray-400 leading-relaxed text-lg">
+          {{ collection.description|safe }}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Artworks grid -->
+    {% if artworks %}
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" data-animate="fade-up">
+        {% for artwork in artworks %}
+          <a href="{% url 'gallery:detail' artwork.slug %}" class="artwork-card group relative overflow-hidden rounded-2xl bg-luxury-card block" data-animate="scale-in">
+            <div class="aspect-[3/4] overflow-hidden">
+              {% with main_image=artwork.images.first %}
+                {% if main_image %}
+                  <img src="{{ main_image.image.url }}" alt="{{ artwork.title }}" class="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:rotate-1" loading="lazy">
+                {% elif artwork.main_image %}
+                  <img src="{{ artwork.main_image.url }}" alt="{{ artwork.title }}" class="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:rotate-1" loading="lazy">
+                {% endif %}
+              {% endwith %}
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+              <div class="absolute bottom-0 left-0 right-0 p-5 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                <span class="inline-block text-luxury-gold text-xs uppercase tracking-[0.15em] mb-1">{{ artwork.get_category_display }}</span>
+                <h3 class="text-white font-display text-lg">{{ artwork.title }}</h3>
+                <p class="text-white/60 text-sm mt-1">&pound;{{ artwork.get_display_price }}</p>
+              </div>
+            </div>
+            {% if artwork.has_prints %}
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider font-medium bg-luxury-gold/20 text-luxury-gold border border-luxury-gold/30 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                Prints Avail.
+              </span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-24">
+        <p class="text-gray-500 text-xl">No artworks in this collection yet.</p>
+        <a href="{% url 'gallery:list' %}" class="inline-flex items-center gap-2 text-luxury-gold hover:text-luxury-gold-light mt-4 transition-colors">
+          <i class="fas fa-arrow-left"></i> Browse Gallery
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

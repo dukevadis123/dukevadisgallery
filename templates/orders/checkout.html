@@ -1,0 +1,343 @@
+{% extends "luxe_base.html" %}
+{% load static %}
+{% block title %}Checkout – DukeVadis Gallery{% endblock %}
+{% block meta %}
+  <meta name="description" content="Complete your purchase securely.">
+  <link rel="canonical" href="{{ meta.canonical }}">
+  <meta property="og:title" content="Checkout – DukeVadis Gallery">
+{% endblock %}
+
+{% block content %}
+<div class="pt-28 pb-20 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-10" data-animate="fade-up">
+    <div class="text-center">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4 font-accent">Secure Checkout</p>
+      <h1 class="text-4xl md:text-5xl font-display text-white mb-4">Complete Your Order</h1>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="grid lg:grid-cols-5 gap-8 lg:gap-12">
+
+      <!-- ====== LEFT: CHECKOUT FORM ====== -->
+      <div class="lg:col-span-3" data-animate="fade-up">
+
+        <!-- Contact -->
+        <div class="glass-strong rounded-2xl p-6 mb-6">
+          <h3 class="text-white font-display text-lg mb-4 flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-luxury-gold/10 text-luxury-gold text-sm flex items-center justify-center font-bold">1</span>
+            Contact
+          </h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-white/40 text-xs uppercase tracking-wider block mb-1.5">Full Name</label>
+              <input type="text" id="buyerName" value="{% if user.is_authenticated %}{{ user.get_full_name|default:user.email }}{% endif %}" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:border-luxury-gold focus:outline-none transition-colors" placeholder="Your name" required>
+            </div>
+            <div>
+              <label class="text-white/40 text-xs uppercase tracking-wider block mb-1.5">Email</label>
+              <input type="email" id="buyerEmail" value="{% if user.is_authenticated %}{{ user.email }}{% endif %}" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:border-luxury-gold focus:outline-none transition-colors" placeholder="your@email.com" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shipping -->
+        <div class="glass-strong rounded-2xl p-6 mb-6">
+          <h3 class="text-white font-display text-lg mb-4 flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-luxury-gold/10 text-luxury-gold text-sm flex items-center justify-center font-bold">2</span>
+            Shipping Address
+          </h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="text-white/40 text-xs uppercase tracking-wider block mb-1.5">Address Line 1</label>
+              <input type="text" id="shipAddr1" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:border-luxury-gold focus:outline-none transition-colors" placeholder="Street address">
+            </div>
+            <div>
+              <label class="text-white/40 text-xs uppercase tracking-wider block mb-1.5">Address Line 2</label>
+              <input type="text" id="shipAddr2" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:border-luxury-gold focus:outline-none transition-colors" placeholder="Apt, suite, etc. (optional)">
+            </div>
+            <div>
+              <label class="text-white/40 text-xs uppercase tracking-wider block mb-1.5">City</label>
+              <input type="text" id="shipCity" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:border-luxury-gold focus:outline-none transition-colors" placeholder="City">
+            </div>
+            <div>
+              <label class="text-white/40 text-xs uppercase tracking-wider block mb-1.5">Postcode</label>
+              <input type="text" id="shipPostcode" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:border-luxury-gold focus:outline-none transition-colors" placeholder="Postcode">
+            </div>
+            <div>
+              <label class="text-white/40 text-xs uppercase tracking-wider block mb-1.5">Country</label>
+              <select id="shipCountry" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-luxury-gold focus:outline-none transition-colors">
+                <option value="GB">United Kingdom</option>
+                <option value="US">United States</option>
+                <option value="CA">Canada</option>
+                <option value="AU">Australia</option>
+                <option value="DE">Germany</option>
+                <option value="FR">France</option>
+                <option value="IT">Italy</option>
+                <option value="ES">Spain</option>
+                <option value="NL">Netherlands</option>
+                <option value="CH">Switzerland</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shipping Method -->
+        <div class="glass-strong rounded-2xl p-6 mb-6">
+          <h3 class="text-white font-display text-lg mb-4 flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-luxury-gold/10 text-luxury-gold text-sm flex items-center justify-center font-bold">3</span>
+            Shipping Method
+          </h3>
+          <div class="space-y-3" id="shippingOptions">
+            <label class="flex items-center gap-4 p-4 rounded-xl border border-white/10 cursor-pointer hover:border-luxury-gold/30 transition-all has-[:checked]:border-luxury-gold has-[:checked]:bg-luxury-gold/5">
+              <input type="radio" name="checkout_shipping" value="" class="accent-luxury-gold" {% if not cart.shipping_rate %}checked{% endif %}>
+              <div class="flex-1">
+                <p class="text-white text-sm">Collection (no shipping)</p>
+              </div>
+              <span class="text-white/40 text-sm">&mdash;</span>
+            </label>
+            {% for rate in shipping_rates %}
+            <label class="flex items-center gap-4 p-4 rounded-xl border border-white/10 cursor-pointer hover:border-luxury-gold/30 transition-all has-[:checked]:border-luxury-gold has-[:checked]:bg-luxury-gold/5">
+              <input type="radio" name="checkout_shipping" value="{{ rate.id }}" class="accent-luxury-gold" {% if cart.shipping_rate_id == rate.id %}checked{% endif %}>
+              <div class="flex-1">
+                <p class="text-white text-sm">{{ rate.name }}</p>
+                {% if rate.estimated_days %}<p class="text-white/40 text-xs mt-0.5">{{ rate.estimated_days }}</p>{% endif %}
+              </div>
+              <span class="text-luxury-gold text-sm">&pound;{{ rate.price }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="glass-strong rounded-2xl p-6 mb-6">
+          <h3 class="text-white font-display text-lg mb-4 flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-luxury-gold/10 text-luxury-gold text-sm flex items-center justify-center font-bold">4</span>
+            Payment Method
+          </h3>
+          <div class="space-y-3">
+            <!-- Stripe -->
+            <div class="payment-option p-4 rounded-xl border border-white/10 cursor-pointer hover:border-luxury-gold/30 transition-all has-[:checked]:border-luxury-gold has-[:checked]:bg-luxury-gold/5" onclick="selectPayment('stripe')">
+              <label class="flex items-center gap-4 cursor-pointer">
+                <input type="radio" name="payment_method" value="stripe" class="accent-luxury-gold" checked>
+                <div class="flex items-center gap-3 flex-1">
+                  <i class="fab fa-stripe text-2xl text-[#635bff]"></i>
+                  <div>
+                    <p class="text-white text-sm font-medium">Pay with Stripe</p>
+                    <p class="text-white/40 text-xs">Credit / debit card</p>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <!-- PayPal -->
+            <div class="payment-option p-4 rounded-xl border border-white/10 cursor-pointer hover:border-luxury-gold/30 transition-all has-[:checked]:border-luxury-gold has-[:checked]:bg-luxury-gold/5" id="paypalOption" onclick="selectPayment('paypal')">
+              <label class="flex items-center gap-4 cursor-pointer">
+                <input type="radio" name="payment_method" value="paypal" class="accent-luxury-gold">
+                <div class="flex items-center gap-3 flex-1">
+                  <i class="fab fa-paypal text-2xl text-[#003087]"></i>
+                  <div>
+                    <p class="text-white text-sm font-medium">Pay with PayPal</p>
+                    <p class="text-white/40 text-xs">Fast & secure online payment</p>
+                  </div>
+                </div>
+              </label>
+              <div id="paypalButtonContainer" class="hidden mt-4"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pay Button (Stripe) -->
+        <button id="stripePayBtn" onclick="payWithStripe()" class="btn-magnetic w-full py-5 rounded-2xl text-base font-medium uppercase tracking-[0.15em] text-luxury-black flex items-center justify-center gap-3">
+          <i class="fas fa-lock"></i>
+          <span>Pay &pound;{{ cart.total_amount|floatformat:2 }}</span>
+        </button>
+      </div>
+
+      <!-- ====== RIGHT: ORDER SUMMARY ====== -->
+      <div class="lg:col-span-2" data-animate="fade-up">
+        <div class="glass-strong rounded-2xl p-6 lg:sticky lg:top-28">
+          <h3 class="text-white font-display text-lg mb-6">Order Summary</h3>
+
+          <!-- Items -->
+          <div class="space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-2">
+            {% for item in cart.items.all %}
+            <div class="flex gap-4">
+              <div class="w-16 h-16 flex-shrink-0 rounded-xl overflow-hidden bg-luxury-dark">
+                {% if item.artwork.main_image %}
+                  <img src="{{ item.artwork.main_image.url }}" alt="" class="w-full h-full object-cover" loading="lazy">
+                {% endif %}
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-white text-sm font-medium truncate">{{ item.artwork.title }}</p>
+                {% if item.print_option %}
+                <p class="text-white/40 text-xs mt-0.5">{{ item.get_print_label }}</p>
+                {% endif %}
+                {% if item.frame_option and item.frame_option.frame_type != "frameless" %}
+                <p class="text-white/40 text-xs">{{ item.get_frame_label }}</p>
+                {% endif %}
+                <p class="text-white/50 text-xs mt-0.5">Qty: {{ item.quantity }}</p>
+              </div>
+              <span class="text-white text-sm font-medium">&pound;{{ item.subtotal }}</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="border-t border-white/10 pt-4 space-y-3">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400">Subtotal</span>
+              <span class="text-white">&pound;{{ cart.subtotal }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400">Shipping</span>
+              <span class="text-white" id="summaryShipping">&pound;{{ cart.shipping_cost }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400">VAT (20%)</span>
+              <span class="text-white" id="summaryTax">&pound;{{ cart.tax_amount|floatformat:2 }}</span>
+            </div>
+          </div>
+
+          <div class="border-t border-white/10 pt-4 mt-4">
+            <div class="flex justify-between items-center">
+              <span class="text-white font-display text-xl">Total</span>
+              <span class="text-luxury-gold font-display text-2xl" id="summaryTotal">&pound;{{ cart.total_amount|floatformat:2 }}</span>
+            </div>
+          </div>
+
+          <!-- Trust badges -->
+          <div class="mt-8 pt-6 border-t border-white/5">
+            <div class="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <i class="fas fa-lock text-luxury-gold text-lg mb-1"></i>
+                <p class="text-white/40 text-[10px] uppercase tracking-wider">Secure<br>Payment</p>
+              </div>
+              <div>
+                <i class="fas fa-shield-alt text-luxury-gold text-lg mb-1"></i>
+                <p class="text-white/40 text-[10px] uppercase tracking-wider">Protected<br>Checkout</p>
+              </div>
+              <div>
+                <i class="fas fa-undo text-luxury-gold text-lg mb-1"></i>
+                <p class="text-white/40 text-[10px] uppercase tracking-wider">Easy<br>Returns</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden form for Stripe -->
+<form method="post" action="{% url 'orders:stripe-checkout' %}" id="stripeForm">
+  {% csrf_token %}
+  <input type="hidden" name="shipping_rate_id" id="stripeShippingInput" value="{{ cart.shipping_rate_id|default:'' }}">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://www.paypal.com/sdk/js?client-id={{ paypal_client_id }}&currency=GBP" data-sdk-integration-source="button-factory"></script>
+<script>
+var currentPaymentMethod = 'stripe';
+
+function selectPayment(method) {
+  currentPaymentMethod = method;
+  document.querySelectorAll('.payment-option').forEach(function(el) {
+    el.classList.remove('border-luxury-gold', 'bg-luxury-gold/5');
+  });
+  var active = document.querySelector('.payment-option input[value="' + method + '"]');
+  if (active) {
+    active.checked = true;
+    active.closest('.payment-option').classList.add('border-luxury-gold', 'bg-luxury-gold/5');
+  }
+
+  var stripeBtn = document.getElementById('stripePayBtn');
+  var paypalContainer = document.getElementById('paypalButtonContainer');
+
+  if (method === 'stripe') {
+    stripeBtn.classList.remove('hidden');
+    stripeBtn.style.display = '';
+    paypalContainer.classList.add('hidden');
+  } else {
+    stripeBtn.classList.add('hidden');
+    stripeBtn.style.display = 'none';
+    paypalContainer.classList.remove('hidden');
+    renderPayPalButton();
+  }
+}
+
+// Get selected shipping
+function getSelectedShipping() {
+  var sel = document.querySelector('input[name="checkout_shipping"]:checked');
+  return sel ? sel.value : '';
+}
+
+// Update hidden shipping input for Stripe
+document.querySelectorAll('input[name="checkout_shipping"]').forEach(function(r) {
+  r.addEventListener('change', function() {
+    document.getElementById('stripeShippingInput').value = this.value;
+  });
+});
+
+// Stripe
+function payWithStripe() {
+  document.getElementById('stripeShippingInput').value = getSelectedShipping();
+  document.getElementById('stripeForm').submit();
+}
+
+// PayPal
+var paypalRendered = false;
+
+function renderPayPalButton() {
+  if (paypalRendered) return;
+
+  var container = document.getElementById('paypalButtonContainer');
+  container.innerHTML = '';
+
+  if (typeof paypal === 'undefined') {
+    container.innerHTML = '<p class="text-red-400 text-xs mt-2">PayPal SDK not loaded. Check your Client ID.</p>';
+    return;
+  }
+
+  paypal.Buttons({
+    createOrder: function() {
+      return fetch('{% url "orders:paypal-create-order" %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: 'shipping_rate_id=' + encodeURIComponent(getSelectedShipping())
+      }).then(function(res) {
+        if (!res.ok) throw new Error('Failed to create order');
+        return res.json();
+      }).then(function(data) {
+        return data.id;
+      });
+    },
+    onApprove: function(data) {
+      return fetch('{% url "orders:paypal-capture-order" %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: 'paypal_order_id=' + encodeURIComponent(data.orderID)
+      }).then(function(res) {
+        return res.json();
+      }).then(function(data) {
+        if (data.success) {
+          window.location.href = data.redirect_url;
+        } else {
+          alert('Payment failed: ' + (data.error || 'Unknown error'));
+        }
+      });
+    },
+    onError: function(err) {
+      alert('PayPal error: ' + err.message);
+    }
+  }).render('#paypalButtonContainer');
+
+  paypalRendered = true;
+}
+</script>
+{% endblock %}

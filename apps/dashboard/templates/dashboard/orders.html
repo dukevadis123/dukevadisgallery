@@ -1,0 +1,75 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Orders{% endblock %}
+{% block heading %}Orders{% endblock %}
+{% block subtitle %}Track and manage all sales{% endblock %}
+{% block content %}
+
+<!-- Filters -->
+<div class="d-flex flex-wrap gap-2 mb-4 align-items-center">
+  <a href="{% url 'dashboard:orders' %}" class="btn btn-sm {% if not current_status %}btn-dark{% else %}btn-outline-secondary{% endif %}">All</a>
+  {% for key, label in statuses %}
+  <a href="{% url 'dashboard:orders' %}?status={{ key }}" class="btn btn-sm {% if current_status == key %}btn-dark{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+  {% endfor %}
+  <div class="ms-auto d-flex gap-2">
+    <a href="{% url 'dashboard:orders' %}?type=original" class="btn btn-sm btn-outline-secondary">Originals</a>
+    <a href="{% url 'dashboard:orders' %}?type=print" class="btn btn-sm btn-outline-secondary">Prints</a>
+    <form method="get" class="d-flex gap-2">
+      <input type="search" name="q" class="form-control form-control-sm" placeholder="Search buyer, email, #" value="{{ request.GET.q }}" style="width:200px;">
+      <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="fas fa-search"></i></button>
+    </form>
+  </div>
+</div>
+
+<div class="table-container">
+  <div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Buyer</th>
+        <th>Items</th>
+        <th>Subtotal</th>
+        <th>Total</th>
+        <th>Payment</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+        <tr>
+          <td><strong>#{{ o.pk }}</strong></td>
+          <td>
+            <div>{{ o.buyer_name }}</div>
+            <small class="text-muted">{{ o.buyer_email }}</small>
+          </td>
+          <td>
+            {% for oi in o.order_items.all %}
+              <div class="small">{{ oi.artwork_title }}{% if oi.print_option_label %} <span class="text-muted">(Print)</span>{% endif %} x{{ oi.quantity }}</div>
+            {% empty %}
+              <span class="text-muted">—</span>
+            {% endfor %}
+          </td>
+          <td>&pound;{{ o.subtotal }}</td>
+          <td><strong>&pound;{{ o.amount }}</strong></td>
+          <td><span class="badge bg-{% if o.payment_method == 'stripe' %}primary{% else %}info{% endif %}">{{ o.payment_method|title }}</span></td>
+          <td>
+            <span class="badge bg-{% if o.status == 'confirmed' or o.status == 'pending' %}warning text-dark{% elif o.status == 'processing' %}info{% elif o.status == 'shipped' %}primary{% elif o.status == 'delivered' %}success{% elif o.status == 'cancelled' %}danger{% else %}secondary{% endif %}">
+              {{ o.get_status_display }}
+            </span>
+          </td>
+          <td class="small text-muted">{{ o.created_at|date:"M d, Y" }}</td>
+          <td>
+            <a href="{% url 'dashboard:order_detail' o.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+            <a href="{% url 'dashboard:order_invoice' o.pk %}" class="btn btn-sm btn-outline-secondary" target="_blank">Invoice</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9" class="text-center py-4 text-muted">No orders found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

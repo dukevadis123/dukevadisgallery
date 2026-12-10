@@ -1,0 +1,55 @@
+{% extends "luxe_base.html" %}
+{% load static %}
+{% block title %}My Favorites – DukeVadis{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 pt-32 pb-16">
+  <div class="text-center mb-12" data-animate="fade-up">
+    <p class="text-luxury-gold uppercase tracking-[0.2em] text-xs mb-3">Collection</p>
+    <h1 class="text-4xl md:text-5xl font-display text-white">My Favorites</h1>
+    <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-6"></div>
+  </div>
+
+  {% if artworks %}
+    <div class="grid md:grid-cols-3 lg:grid-cols-4 gap-6" id="favoritesGrid">
+      {% for artwork in artworks %}
+        <div class="artwork-card group relative rounded-lg overflow-hidden bg-luxury-card" data-animate="scale-in" data-fav-id="{{ artwork.id }}">
+          <a href="{% url 'gallery:detail' artwork.slug %}">
+            {% if artwork.thumbnail_url %}
+              <img src="{{ artwork.thumbnail_url }}" alt="{{ artwork.title }} by Duke Vadis" class="w-full aspect-[3/4] object-cover" loading="lazy" decoding="async">
+            {% endif %}
+          </a>
+          <button class="fav-btn active absolute top-3 right-3 z-10 text-lg opacity-0 group-hover:opacity-100 transition-opacity" data-id="{{ artwork.id }}" onclick="toggleFav(this, {{ artwork.id }})">&#9829;</button>
+          <div class="glow-overlay"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 to-transparent">
+            <h3 class="text-white font-display text-lg">{{ artwork.title }}</h3>
+            <p class="text-gray-400 text-xs mt-1">{{ artwork.get_category_display }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-24" data-animate="fade-up">
+      <p class="text-5xl mb-4">&#9825;</p>
+      <p class="text-gray-500 text-lg">No favorites yet.</p>
+      <p class="text-gray-600 text-sm mt-2">Browse the gallery and click the heart icon to save your favorites.</p>
+      <a href="{% url 'gallery:list' %}" class="mt-6 inline-block px-8 py-3 bg-luxury-gold text-luxury-black font-medium uppercase tracking-[0.15em] text-sm hover:bg-luxury-gold-light transition-all duration-300 rounded">
+        Browse Gallery
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleFav(btn, id) {
+  const form = new FormData();
+  form.append('artwork_id', id);
+  form.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+  fetch('{% url "gallery:toggle-favorite" %}', {method:'POST', body:form, headers:{'X-CSRFToken':'{{ csrf_token }}'}})
+    .then(r => r.json())
+    .then(d => { if (!d.favorited) btn.closest('[data-fav-id]').remove(); });
+}
+</script>
+{% endblock %}

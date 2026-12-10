@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /accounts/
+Disallow: /orders/
+Disallow: /api/
+Disallow: /api-auth/
+
+Allow: /$
+
+Sitemap: {{ SITE_URL }}/sitemap.xml

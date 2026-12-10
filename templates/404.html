@@ -1,0 +1,14 @@
+{% extends "luxe_base.html" %}
+{% block title %}Page Not Found – DukeVadis{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 pt-40 pb-24 text-center" data-animate="fade-up">
+  <p class="text-luxury-gold uppercase tracking-[0.2em] text-xs mb-3">Error</p>
+  <h1 class="text-8xl md:text-9xl font-display text-white font-bold">404</h1>
+  <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-6"></div>
+  <p class="text-gray-400 text-lg mt-8 max-w-md mx-auto">The page you're looking for doesn't exist.</p>
+  <a href="{% url 'gallery:list' %}" class="mt-8 inline-block px-8 py-3 bg-luxury-gold text-luxury-black font-medium uppercase tracking-[0.15em] text-sm hover:bg-luxury-gold-light transition-all duration-300 rounded">
+    Back to Gallery
+  </a>
+</div>
+{% endblock %}

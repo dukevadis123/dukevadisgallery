@@ -1,0 +1,273 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block title %}Edit {{ artwork.title }}{% endblock %}
+{% block heading %}Edit Artwork{% endblock %}
+{% block subtitle %}{{ artwork.title }}{% endblock %}
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="table-container">
+      <div class="table-header"><h6>Artwork Details</h6></div>
+      <div style="padding:1.5rem;">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            <div class="col-8">
+              <label class="form-label">Title</label>
+              <input type="text" name="title" class="form-control" value="{{ artwork.title }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Slug</label>
+              <input type="text" name="slug" class="form-control" value="{{ artwork.slug }}">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-4">
+              <label class="form-label">Category</label>
+              <select name="category" class="form-select">
+                {% for c in categories %}<option value="{{ c.0 }}" {% if artwork.category == c.0 %}selected{% endif %}>{{ c.1 }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Artwork Type</label>
+              <select name="artwork_type" class="form-select">
+                {% for t in artwork_types %}<option value="{{ t.0 }}" {% if artwork.artwork_type == t.0 %}selected{% endif %}>{{ t.1 }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Status</label>
+              <select name="availability_status" class="form-select">
+                {% for s in statuses %}<option value="{{ s.0 }}" {% if artwork.availability_status == s.0 %}selected{% endif %}>{{ s.1 }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-3">
+              <label class="form-label">Width (cm)</label>
+              <input type="number" name="width" class="form-control" step="0.01" value="{{ artwork.width }}">
+            </div>
+            <div class="col-3">
+              <label class="form-label">Height (cm)</label>
+              <input type="number" name="height" class="form-control" step="0.01" value="{{ artwork.height }}">
+            </div>
+            <div class="col-3">
+              <label class="form-label">Depth (cm)</label>
+              <input type="number" name="depth" class="form-control" step="0.01" value="{{ artwork.depth|default:'' }}">
+            </div>
+            <div class="col-3">
+              <label class="form-label">Year</label>
+              <input type="number" name="year_created" class="form-control" value="{{ artwork.year_created }}">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-4">
+              <label class="form-label">Base Price (&euro;)</label>
+              <input type="number" name="price" class="form-control" step="0.01" value="{{ artwork.price }}">
+            </div>
+            <div class="col-4">
+              <label class="form-label">Medium</label>
+              <input type="text" name="medium" class="form-control" value="{{ artwork.medium }}">
+            </div>
+            <div class="col-4">
+              <label class="form-label">For Sale</label>
+              <select name="is_for_sale" class="form-select">
+                <option value="1" {% if artwork.is_for_sale %}selected{% endif %}>Yes</option>
+                <option value="0" {% if not artwork.is_for_sale %}selected{% endif %}>No</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Original Artwork Section -->
+          <div class="border-top pt-3 mb-3">
+            <h6 class="mb-2">Original Artwork</h6>
+            <div class="row g-3 mb-2">
+              <div class="col-4">
+                <label class="form-label">Original Price</label>
+                <input type="number" name="original_price" class="form-control" step="0.01" value="{{ artwork.original_price|default:'' }}">
+              </div>
+              <div class="col-4">
+                <label class="form-label">Original Status</label>
+                <select name="original_status" class="form-select">
+                  {% for s in statuses %}<option value="{{ s.0 }}" {% if artwork.original_status == s.0 %}selected{% endif %}>{{ s.1 }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-4 d-flex align-items-end pb-2">
+                <div class="form-check">
+                  <input type="checkbox" name="original_available" class="form-check-input" id="id_original_available" value="1" {% if artwork.original_available %}checked{% endif %}>
+                  <label class="form-check-label" for="id_original_available">Available for sale</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Print Section -->
+          <div class="border-top pt-3 mb-3">
+            <h6 class="mb-2">Print Options</h6>
+            <div class="form-check mb-2">
+              <input type="checkbox" name="has_prints" class="form-check-input" id="id_has_prints" value="1" {% if artwork.has_prints %}checked{% endif %} onchange="togglePrintFields()">
+              <label class="form-check-label" for="id_has_prints">Enable prints for this artwork</label>
+            </div>
+            <div id="printFields" {% if not artwork.has_prints %}style="display:none;"{% endif %}>
+              {% with po=artwork.print_options.first %}
+              <input type="hidden" name="print_option_id" value="{{ po.id|default:'' }}">
+              <div class="row g-3 mb-2">
+                <div class="col-4">
+                  <label class="form-label">Size</label>
+                  <select name="print_size" class="form-select">
+                    {% for s in print_sizes %}<option value="{{ s.0 }}" {% if po and po.size == s.0 %}selected{% endif %}>{{ s.1 }}</option>{% endfor %}
+                  </select>
+                </div>
+                <div class="col-4">
+                  <label class="form-label">Material</label>
+                  <select name="print_material" class="form-select">
+                    {% for m in print_materials %}<option value="{{ m.0 }}" {% if po and po.material == m.0 %}selected{% endif %}>{{ m.1 }}</option>{% endfor %}
+                  </select>
+                </div>
+                <div class="col-4">
+                  <label class="form-label">Finish</label>
+                  <select name="print_finish" class="form-select">
+                    {% for f in print_finishes %}<option value="{{ f.0 }}" {% if po and po.finish == f.0 %}selected{% endif %}>{{ f.1 }}</option>{% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="row g-3 mb-2">
+                <div class="col-6">
+                  <label class="form-label">Print Price (&euro;)</label>
+                  <input type="number" name="print_price" class="form-control" step="0.01" value="{{ po.price|default:'' }}">
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Stock Quantity</label>
+                  <input type="number" name="print_stock_quantity" class="form-control" value="{{ po.stock_quantity|default:'0' }}">
+                </div>
+              </div>
+              {% endwith %}
+              <div class="row g-3 mb-2">
+                <div class="col-4">
+                  <div class="form-check">
+                    <input type="checkbox" name="limited_edition" class="form-check-input" id="id_limited_edition" value="1" {% if artwork.limited_edition %}checked{% endif %}>
+                    <label class="form-check-label" for="id_limited_edition">Limited Edition</label>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <input type="number" name="edition_count" class="form-control" placeholder="Edition count" value="{{ artwork.edition_count|default:'' }}">
+                </div>
+                <div class="col-4">
+                  <div class="form-check">
+                    <input type="checkbox" name="signed_prints" class="form-check-input" id="id_signed_prints" value="1" {% if artwork.signed_prints %}checked{% endif %}>
+                    <label class="form-check-label" for="id_signed_prints">Signed</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3 form-check">
+            <input type="checkbox" name="featured" class="form-check-input" id="id_featured" {% if artwork.featured %}checked{% endif %}>
+            <label class="form-check-label" for="id_featured">Featured</label>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            {{ form.media }}
+            {{ form.description }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Main Image</label>
+            {% if artwork.main_image %}
+              <div class="mb-2">
+                <img src="{{ artwork.thumbnail_url }}" style="width:120px;border-radius:8px;">
+              </div>
+            {% endif %}
+            <input type="file" name="main_image" class="form-control" accept="image/*">
+          </div>
+
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <a href="{% url 'dashboard:artworks' %}" class="btn btn-soft" style="background:#f3f4f6;text-decoration:none;">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="table-container">
+      <div class="table-header"><h6>Additional Images</h6></div>
+      <div style="padding:1.25rem;">
+        {% if artwork.additional_images.all %}
+          <div class="row g-2 mb-3">
+            {% for img in artwork.additional_images.all %}
+              <div class="col-6">
+                <div class="upload-preview-item">
+                  <img src="{{ img.thumbnail_url }}" alt="">
+                  <small class="d-block p-1 text-muted">{{ img.caption|default:"No caption" }}</small>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted text-center py-3">No additional images.</p>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" action="{% url 'dashboard:upload_additional_image' artwork.id %}">
+          {% csrf_token %}
+          <label class="form-label">Add Image</label>
+          <input type="file" name="image" class="form-control mb-2" accept="image/*">
+          <input type="text" name="caption" class="form-control mb-2" placeholder="Caption (optional)">
+          <button type="submit" class="btn btn-sm btn-soft-primary w-100">Upload</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-container mt-4">
+      <div class="table-header"><h6>Print Options</h6></div>
+      <div style="padding:1.25rem;">
+        {% if artwork.print_options.all %}
+          {% for po in artwork.print_options.all %}
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+              <div>
+                <small class="text-muted d-block">{{ po.get_size_display }} &middot; {{ po.get_material_display }}</small>
+                <small class="text-muted">{{ po.get_finish_display }}</small>
+              </div>
+              <div class="text-end">
+                <strong>&euro;{{ po.price }}</strong>
+                <small class="d-block text-muted">Stock: {{ po.stock_quantity }}</small>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted text-center py-3">No print options configured.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="table-container mt-4">
+      <div class="table-header"><h6>Stats</h6></div>
+      <div style="padding:1.25rem;">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Views</span>
+          <strong>{{ artwork.views }}</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Created</span>
+          <strong>{{ artwork.created_at|date:"M d, Y" }}</strong>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Updated</span>
+          <strong>{{ artwork.updated_at|date:"M d, Y" }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePrintFields() {
+  document.getElementById('printFields').style.display = document.getElementById('id_has_prints').checked ? 'block' : 'none';
+}
+</script>
+{% endblock %}

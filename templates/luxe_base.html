@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ meta.title }}{% endblock %}</title>
+
+  {% block meta %}
+    <meta name="description" content="{{ meta.description }}">
+    <link rel="canonical" href="{{ meta.canonical }}">
+    <meta property="og:type" content="{{ meta.page_type }}">
+    <meta property="og:title" content="{% block og_title %}{{ meta.title }}{% endblock %}">
+    <meta property="og:description" content="{{ meta.description }}">
+    <meta property="og:url" content="{{ meta.canonical }}">
+    <meta property="og:site_name" content="{{ meta.site_name }}">
+    <meta property="og:locale" content="en_US">
+    {% if meta.image_url %}<meta property="og:image" content="{{ meta.image_url }}">{% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="{{ meta.twitter_handle }}">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ meta.title }}{% endblock %}">
+    <meta name="twitter:description" content="{{ meta.description }}">
+    {% if meta.image_url %}<meta name="twitter:image" content="{{ meta.image_url }}">{% endif %}
+  {% endblock %}
+
+  {% block extra_meta %}{% endblock %}
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            luxury: {
+              black: '#08080a',
+              dark: '#0f0f12',
+              card: 'rgba(20, 20, 25, 0.6)',
+              'card-hover': 'rgba(30, 30, 38, 0.8)',
+              border: 'rgba(255, 255, 255, 0.08)',
+              'border-hover': 'rgba(212, 175, 55, 0.3)',
+              gold: '#d4af37',
+              'gold-light': '#e8c76a',
+              'gold-dark': '#b8962f',
+              'gold-glow': 'rgba(212, 175, 55, 0.2)',
+              'accent-purple': '#8b5cf6',
+              'accent-pink': '#ec4899',
+              'accent-cyan': '#06b6d4',
+            }
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"DM Sans"', 'sans-serif'],
+            accent: ['"Outfit"', 'sans-serif'],
+          },
+          animation: {
+            'fade-up': 'fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'fade-in': 'fadeIn 0.8s ease-out forwards',
+            'scale-in': 'scaleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'slide-up': 'slideUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+            'gradient-shift': 'gradientShift 8s ease infinite',
+            'bounce-subtle': 'bounceSubtle 2s ease-in-out infinite',
+            'spin-slow': 'spin 20s linear infinite',
+          },
+          keyframes: {
+            fadeUp: { '0%': { opacity: '0', transform: 'translateY(60px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+            fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+            scaleIn: { '0%': { opacity: '0', transform: 'scale(0.9)' }, '100%': { opacity: '1', transform: 'scale(1)' } },
+            slideUp: { '0%': { opacity: '0', transform: 'translateY(100px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+            float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-15px)' } },
+            pulseGlow: { '0%, 100%': { boxShadow: '0 0 30px rgba(212, 175, 55, 0.15)' }, '50%': { boxShadow: '0 0 60px rgba(212, 175, 55, 0.35)' } },
+            gradientShift: { '0%, 100%': { backgroundPosition: '0% 50%' }, '50%': { backgroundPosition: '100% 50%' } },
+            bounceSubtle: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+          },
+          backgroundImage: {
+            'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+            'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/luxe.css' %}">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+  <style>
+    /* Modern Gen Z Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(8,8,10,0.5); }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #d4af37, #8b5cf6); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #e8c76a, #a78bfa); }
+
+    /* Page Transition */
+    #page-transition {
+      position: fixed; inset: 0; z-index: 99999;
+      background: linear-gradient(135deg, #08080a, #0f0f12);
+      pointer-events: none; opacity: 0;
+    }
+
+    /* Glassmorphism */
+    .glass {
+      background: rgba(20, 20, 25, 0.5);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-strong {
+      background: rgba(15, 15, 18, 0.7);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .glass-glow {
+      background: rgba(212, 175, 55, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+    }
+
+    /* Premium Cards */
+    .luxe-card {
+      background: rgba(20, 20, 25, 0.4);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .luxe-card:hover {
+      background: rgba(30, 30, 38, 0.6);
+      border-color: rgba(212, 175, 55, 0.2);
+      transform: translateY(-12px) scale(1.02);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5), 0 0 60px rgba(212, 175, 55, 0.1);
+    }
+
+    /* Interactive Artwork Cards */
+    .artwork-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.5rem;
+      cursor: pointer;
+    }
+    .artwork-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(212,175,55,0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .artwork-card:hover::before {
+      opacity: 1;
+    }
+    .artwork-card img {
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+    }
+    .artwork-card:hover img {
+      transform: scale(1.12);
+      filter: brightness(1.1) contrast(1.05);
+    }
+    .artwork-card .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8,8,10,0.95) 0%, rgba(8,8,10,0.3) 50%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 2rem;
+    }
+    .artwork-card:hover .overlay {
+      opacity: 1;
+    }
+    .artwork-card .overlay-content {
+      transform: translateY(20px);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .artwork-card:hover .overlay-content {
+      transform: translateY(0);
+    }
+
+    /* Magnetic Button Effect */
+    .btn-magnetic {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #d4af37 0%, #e8c76a 50%, #d4af37 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease infinite;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 10px 40px rgba(212, 175, 55, 0.3);
+    }
+    .btn-magnetic:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 20px 60px rgba(212, 175, 55, 0.4);
+    }
+
+    /* Outline Button */
+    .btn-outline {
+      position: relative;
+      background: transparent;
+      border: 2px solid rgba(212, 175, 55, 0.5);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-outline::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(212,175,55,0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .btn-outline:hover {
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.1);
+      transform: translateY(-2px);
+    }
+    .btn-outline:hover::before {
+      opacity: 1;
+    }
+
+    /* Modern Navigation */
+    .nav-link {
+      position: relative;
+      color: rgba(255, 255, 255, 0.6);
+      transition: color 0.3s ease;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #d4af37, #8b5cf6);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateX(-50%);
+      border-radius: 1px;
+    }
+    .nav-link:hover {
+      color: #ffffff;
+    }
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* Gradient Text */
+    .gradient-text {
+      background: linear-gradient(135deg, #d4af37 0%, #e8c76a 50%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #d4af37, #e8c76a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Floating Elements */
+    .floating {
+      animation: float 6s ease-in-out infinite;
+    }
+    .floating-delay-1 { animation-delay: -2s; }
+    .floating-delay-2 { animation-delay: -4s; }
+
+    /* Interactive Image Gallery */
+    .gallery-item {
+      position: relative;
+      cursor: pointer;
+    }
+    .gallery-item .img-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1rem;
+    }
+    .gallery-item img {
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .gallery-item:hover img {
+      transform: scale(1.15) rotate(2deg);
+      filter: brightness(1.15) saturate(1.2);
+    }
+    .gallery-item .info {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8,8,10,0.95) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem;
+    }
+    .gallery-item:hover .info {
+      opacity: 1;
+    }
+
+    /* Glow Effects */
+    .glow-gold {
+      box-shadow: 0 0 40px rgba(212, 175, 55, 0.3), 0 0 80px rgba(212, 175, 55, 0.1);
+    }
+    .glow-purple {
+      box-shadow: 0 0 40px rgba(139, 92, 246, 0.3), 0 0 80px rgba(139, 92, 246, 0.1);
+    }
+
+    /* Cursor Effects */
+    .cursor-grow { cursor: pointer; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .glass { backdrop-filter: blur(10px); }
+      .artwork-card .overlay { opacity: 1; }
+      .artwork-card .overlay-content { transform: translateY(0); }
+    }
+
+    /* Cinematic 3D Tilt Effect */
+    .tilt-3d {
+      transition: transform 0.1s ease;
+      transform-style: preserve-3d;
+      perspective: 800px;
+    }
+    .tilt-3d .tilt-content {
+      transition: transform 0.3s ease;
+    }
+
+    /* Enhanced Artwork Card - Cinematic */
+    .artwork-card.cinematic {
+      transform: translateZ(0);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .artwork-card.cinematic:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 60px rgba(212,175,55,0.08);
+    }
+    .artwork-card.cinematic .cinematic-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(212,175,55,0.15) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .artwork-card.cinematic:hover .cinematic-glow {
+      opacity: 1;
+    }
+
+    /* Glass shine overlay */
+    .shine-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 55%, transparent 60%);
+      background-size: 300% 100%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.3s ease;
+    }
+    .artwork-card:hover .shine-overlay {
+      opacity: 1;
+      animation: shimmer 1.5s ease-in-out;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Image reveal on scroll */
+    .reveal-img {
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-img.revealed {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Loading Skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Sparkling Logo */
+    .sparkle-logo {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-text {
+      background: linear-gradient(135deg, #d4af37 0%, #e8c76a 25%, #ffffff 50%, #e8c76a 75%, #d4af37 100%);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmerGold 3s ease-in-out infinite;
+      text-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+      filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
+    }
+    @keyframes shimmerGold {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .sparkle {
+      position: absolute;
+      color: #d4af37;
+      opacity: 0;
+      animation: sparkle 3s ease-in-out infinite;
+      text-shadow: 0 0 10px rgba(212, 175, 55, 0.8), 0 0 20px rgba(212, 175, 55, 0.5);
+    }
+    .sparkle i {
+      font-size: 8px;
+    }
+    .sparkle-1 {
+      top: -8px;
+      left: -15px;
+      animation-delay: 0s;
+    }
+    .sparkle-2 {
+      top: 0px;
+      right: -12px;
+      animation-delay: 0.5s;
+    }
+    .sparkle-3 {
+      bottom: -5px;
+      right: -18px;
+      animation-delay: 1s;
+    }
+    .sparkle-4 {
+      top: -3px;
+      left: 50%;
+      animation-delay: 1.5s;
+    }
+    .sparkle-5 {
+      bottom: 2px;
+      left: -20px;
+      animation-delay: 2s;
+    }
+    @keyframes sparkle {
+      0%, 100% {
+        opacity: 0;
+        transform: scale(0.5) rotate(0deg);
+      }
+      20%, 80% {
+        opacity: 1;
+        transform: scale(1) rotate(180deg);
+      }
+      40%, 60% {
+        opacity: 0.8;
+        transform: scale(0.8) rotate(90deg);
+      }
+    }
+    .sparkle-logo:hover .sparkle {
+      animation-duration: 1s;
+    }
+    .sparkle-logo:hover .logo-text {
+      animation: shimmerGold 1s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.6));
+    }
+
+    /* Continuous Star Background */
+    .stars-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.8) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: twinkle 3s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.2;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.8;
+        transform: scale(1.5);
+      }
+    }
+
+    /* Navbar sparkle on scroll */
+    .sparkle-logo.scrolled .sparkle {
+      animation-duration: 4s;
+    }
+    .sparkle-logo.scrolled .logo-text {
+      filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.4));
+    }
+  </style>
+</head>
+<body class="bg-luxury-black text-white antialiased overflow-x-hidden relative">
+  <!-- Stars Background -->
+  <div class="stars-container" id="starsContainer"></div>
+  
+  <div id="page-transition"></div>
+  
+  <!-- Modern Glass Navigation -->
+  <nav class="fixed top-0 w-full z-50 transition-all duration-500" id="navbar">
+    <div class="glass mx-4 mt-4 rounded-2xl px-6 py-4">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <!-- Sparkling Logo -->
+        <a href="{% url 'gallery:list' %}" class="relative group">
+          <div class="sparkle-logo">
+            <span class="logo-text text-xl font-display font-bold tracking-wider relative z-10">DUKEVADIS</span>
+            <!-- Sparkle Stars -->
+            <div class="sparkle sparkle-1"><i class="fas fa-sparkles"></i></div>
+            <div class="sparkle sparkle-2"><i class="fas fa-star"></i></div>
+            <div class="sparkle sparkle-3"><i class="fas fa-sparkles"></i></div>
+            <div class="sparkle sparkle-4"><i class="fas fa-star"></i></div>
+            <div class="sparkle sparkle-5"><i class="fas fa-star-of-life"></i></div>
+          </div>
+        </a>
+        
+        <!-- Desktop Navigation -->
+        <div class="hidden lg:flex items-center gap-10">
+          <a href="{% url 'gallery:list' %}" class="nav-link text-sm uppercase tracking-[0.2em] font-accent">Home</a>
+          <a href="{% url 'gallery:list' %}" class="nav-link text-sm uppercase tracking-[0.2em] font-accent">Gallery</a>
+          <a href="{% url 'gallery:collections' %}" class="nav-link text-sm uppercase tracking-[0.2em] font-accent">Collections</a>
+          <a href="{% url 'gallery:exhibitions' %}" class="nav-link text-sm uppercase tracking-[0.2em] font-accent">Exhibitions</a>
+          <a href="{% url 'profile' %}" class="nav-link text-sm uppercase tracking-[0.2em] font-accent">Artist</a>
+          <a href="{% url 'contact' %}" class="nav-link text-sm uppercase tracking-[0.2em] font-accent">Contact</a>
+        </div>
+        
+        <!-- Auth Buttons -->
+        <div class="hidden lg:flex items-center gap-4">
+          <a href="{% url 'orders:cart' %}" class="relative nav-link text-sm tracking-wide p-2" title="Shopping Cart">
+            <i class="fas fa-shopping-cart text-lg"></i>
+            <span id="cartCount" class="absolute -top-1 -right-1 w-5 h-5 bg-luxury-gold text-luxury-black text-xs font-bold rounded-full flex items-center justify-center{% if not cart_count %} hidden{% endif %}">{{ cart_count }}</span>
+          </a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'orders:history' %}" class="nav-link text-sm tracking-wide">Inquiries</a>
+            {% if user.role == "admin" %}
+              <a href="{% url 'dashboard:home' %}" class="btn-magnetic px-5 py-2.5 rounded-full text-sm uppercase tracking-wider text-luxury-black font-bold">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'accounts:logout' %}" class="nav-link text-sm tracking-wide">Logout</a>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="nav-link text-sm tracking-wide">Login</a>
+            <a href="{% url 'accounts:signup' %}" class="btn-outline px-6 py-2.5 rounded-full text-sm uppercase tracking-wider text-luxury-gold font-medium">Sign Up</a>
+          {% endif %}
+        </div>
+        
+        <!-- Mobile Menu Button -->
+        <button class="lg:hidden glass-strong w-12 h-12 rounded-xl flex items-center justify-center text-white" onclick="toggleMobileMenu()">
+          <i class="fas fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden mx-4 mt-2">
+      <div class="glass-strong rounded-2xl p-6 space-y-4">
+        <a href="{% url 'gallery:list' %}" class="block text-white text-lg font-accent py-2">Home</a>
+        <a href="{% url 'gallery:list' %}" class="block text-white text-lg font-accent py-2">Gallery</a>
+        <a href="{% url 'gallery:collections' %}" class="block text-white text-lg font-accent py-2">Collections</a>
+        <a href="{% url 'gallery:exhibitions' %}" class="block text-white text-lg font-accent py-2">Exhibitions</a>
+        <a href="{% url 'profile' %}" class="block text-white text-lg font-accent py-2">Artist</a>
+        <a href="{% url 'contact' %}" class="block text-white text-lg font-accent py-2">Contact</a>
+        <a href="{% url 'orders:cart' %}" class="block text-white text-lg font-accent py-2">
+          <i class="fas fa-shopping-cart mr-2"></i>Cart{% if cart_count %} <span class="text-luxury-gold">({{ cart_count }})</span>{% endif %}
+        </a>
+        <div class="border-t border-white/10 pt-4 mt-4">
+          {% if user.is_authenticated %}
+            <a href="{% url 'orders:history' %}" class="block text-gray-400 py-2">Inquiries</a>
+            {% if user.role == "admin" %}
+              <a href="{% url 'dashboard:home' %}" class="block gradient-text font-bold py-2">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'accounts:logout' %}" class="block text-gray-400 py-2">Logout</a>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="block text-white py-2">Login</a>
+            <a href="{% url 'accounts:signup' %}" class="block gradient-text font-bold py-2">Sign Up</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  {% block hero %}{% endblock %}
+
+  <main>
+    {% if messages %}
+      <div class="max-w-7xl mx-auto px-6 pt-24">
+        {% for message in messages %}
+          <div class="bg-luxury-purple/30 border border-luxury-purple/50 rounded-lg px-6 py-3 mb-4 text-sm">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Modern Glass Footer -->
+  <footer class="mt-32 relative overflow-hidden">
+    <!-- Background Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-t from-luxury-black via-luxury-dark/50 to-transparent"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-luxury-gold/5 via-transparent to-transparent"></div>
+    
+    <div class="relative max-w-7xl mx-auto px-8 py-20">
+      <div class="grid lg:grid-cols-4 gap-12 mb-16">
+        <!-- Brand Column with Sparkling Logo -->
+        <div class="lg:col-span-1">
+          <div class="sparkle-logo">
+            <a href="{% url 'gallery:list' %}" class="logo-text text-2xl font-display font-bold tracking-wider relative z-10">DUKEVADIS</a>
+            <!-- Sparkle Stars -->
+            <div class="sparkle sparkle-1"><i class="fas fa-sparkles"></i></div>
+            <div class="sparkle sparkle-2"><i class="fas fa-star"></i></div>
+            <div class="sparkle sparkle-3"><i class="fas fa-sparkles"></i></div>
+          </div>
+          <p class="text-gray-500 text-sm leading-relaxed mt-6">Where art transcends boundaries. A curated collection of exceptional works that inspire and transform.</p>
+          <!-- Social Icons -->
+          <div class="flex gap-3 mt-8">
+            <a href="#" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
+              <i class="fab fa-instagram text-lg"></i>
+            </a>
+            <a href="#" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
+              <i class="fab fa-twitter text-lg"></i>
+            </a>
+            <a href="#" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
+              <i class="fab fa-linkedin-in text-lg"></i>
+            </a>
+            <a href="#" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
+              <i class="fab fa-tiktok text-lg"></i>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div>
+          <h5 class="text-white text-sm font-accent uppercase tracking-[0.2em] mb-6">Navigate</h5>
+          <div class="space-y-4">
+            <a href="{% url 'gallery:list' %}" class="block text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">Home</a>
+            <a href="{% url 'gallery:list' %}" class="block text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">Gallery</a>
+            <a href="{% url 'gallery:collections' %}" class="block text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">Collections</a>
+            <a href="{% url 'gallery:exhibitions' %}" class="block text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">Exhibitions</a>
+            <a href="{% url 'profile' %}" class="block text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">Artist</a>
+            <a href="{% url 'contact' %}" class="block text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">Contact</a>
+          </div>
+        </div>
+        
+        <!-- Categories -->
+        <div>
+          <h5 class="text-white text-sm font-accent uppercase tracking-[0.2em] mb-6">Categories</h5>
+          <div class="space-y-4">
+            {% for c in categories|slice:":5" %}
+              <a href="{% url 'gallery:list' %}?category={{ c.0 }}" class="block text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">{{ c.1 }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        
+        <!-- Contact -->
+        <div>
+          <h5 class="text-white text-sm font-accent uppercase tracking-[0.2em] mb-6">Get in Touch</h5>
+          <div class="space-y-4 text-sm">
+            <a href="mailto:dukevadisgalleries@gmail.com" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold transition-colors duration-300">
+              <i class="fas fa-envelope text-luxury-gold/70"></i>
+              dukevadisgalleries@gmail.com
+            </a>
+            <a href="tel:+447474118747" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold transition-colors duration-300">
+              <i class="fas fa-phone text-luxury-gold/70"></i>
+              +44 7474 118747
+            </a>
+            <p class="flex items-start gap-3 text-gray-500">
+              <i class="fas fa-map-marker-alt text-luxury-gold/70 mt-1"></i>
+              <span>31 Brent, Tinkers Bridge<br>Milton Keynes, MK6 3DL<br>United Kingdom</span>
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Bottom Bar -->
+      <div class="glass rounded-2xl px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-gray-600 text-xs tracking-[0.1em]">&copy; {% now "Y" %} DukeVadis Gallery. All rights reserved.</p>
+        <p class="text-gray-600 text-xs tracking-[0.1em]">Crafted with passion for art & creativity</p>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    // Modern Intersection Observer for scroll animations
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.1
+    };
+
+    const animateOnScroll = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          // Add stagger delay based on sibling position
+          const delay = entry.target.dataset.delay || index * 0.1;
+          entry.target.style.animationDelay = `${delay}s`;
+          entry.target.classList.add('animate-in');
+          animateOnScroll.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Observe all elements with data-animate attribute
+      document.querySelectorAll('[data-animate]').forEach((el, i) => {
+        el.dataset.delay = i * 0.1;
+        animateOnScroll.observe(el);
+      });
+    });
+
+    // Page Transition
+    (function() {
+      const pt = document.getElementById('page-transition');
+      const shouldAnimate = sessionStorage.getItem('pt');
+
+      if (shouldAnimate && pt && typeof gsap !== 'undefined') {
+        gsap.set(pt, { opacity: 1 });
+        gsap.to(pt, { opacity: 0, duration: 0.6, delay: 0.15, ease: 'power3.inOut' });
+        sessionStorage.removeItem('pt');
+      }
+
+      // Smooth Link Transitions
+      document.addEventListener('click', function(e) {
+        const link = e.target.closest('a');
+        if (!link) return;
+        if (link.hasAttribute('target')) return;
+        if (link.getAttribute('href') === '#') return;
+        if (link.hostname !== window.location.hostname) return;
+        if (!link.href || link.href.startsWith('javascript:')) return;
+        if (link.href === window.location.href) return;
+        e.preventDefault();
+        const dest = link.href;
+        if (pt) {
+          gsap.set(pt, { opacity: 0, pointerEvents: 'all' });
+          gsap.to(pt, { opacity: 1, duration: 0.4, ease: 'power3.inOut', onComplete: function() {
+            sessionStorage.setItem('pt', '1');
+            window.location.href = dest;
+          }});
+        } else {
+          sessionStorage.setItem('pt', '1');
+          window.location.href = dest;
+        }
+      });
+
+      // Modern Navbar with Glass Effect
+      const navbar = document.getElementById('navbar');
+      if (navbar) {
+        window.addEventListener('scroll', () => {
+          if (window.scrollY > 100) {
+            navbar.classList.add('scale-[1.02]');
+          } else {
+            navbar.classList.remove('scale-[1.02]');
+          }
+        });
+      }
+
+      // Mobile Menu Toggle
+      window.toggleMobileMenu = function() {
+        const menu = document.getElementById('mobileMenu');
+        menu.classList.toggle('hidden');
+        // Add smooth animation
+        if (!menu.classList.contains('hidden')) {
+          menu.style.opacity = '0';
+          menu.style.transform = 'translateY(-10px)';
+          setTimeout(() => {
+            menu.style.transition = 'all 0.3s ease';
+            menu.style.opacity = '1';
+            menu.style.transform = 'translateY(0)';
+          }, 10);
+        }
+      };
+
+      // GSAP Scroll Animations (Enhanced)
+      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // Fade Up animations
+        gsap.utils.toArray('[data-animate="fade-up"]').forEach((el, i) => {
+          gsap.from(el, {
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 90%',
+              toggleActions: 'play none none none'
+            },
+            y: 80,
+            opacity: 0,
+            duration: 1.2,
+            delay: i * 0.1,
+            ease: 'power4.out'
+          });
+        });
+
+        // Scale In animations (for images)
+        gsap.utils.toArray('[data-animate="scale-in"]').forEach((el, i) => {
+          gsap.from(el, {
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 90%',
+              toggleActions: 'play none none none'
+            },
+            scale: 0.8,
+            opacity: 0,
+            duration: 1,
+            delay: i * 0.1,
+            ease: 'back.out(1.2)'
+          });
+        });
+
+        // Stagger animations for grids
+        gsap.utils.toArray('.stagger-children').forEach(container => {
+          const children = container.children;
+          gsap.from(children, {
+            scrollTrigger: {
+              trigger: container,
+              start: 'top 85%'
+            },
+            y: 60,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.12,
+            ease: 'power3.out'
+          });
+        });
+
+        // Parallax effect for images
+        gsap.utils.toArray('.parallax-img').forEach(img => {
+          gsap.to(img, {
+            scrollTrigger: {
+              trigger: img,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1
+            },
+            y: -50,
+            ease: 'none'
+          });
+        });
+      }
+
+// Touch/Swipe Support for Mobile Gallery
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      document.querySelectorAll('.gallery-item, .artwork-card').forEach(card => {
+        card.addEventListener('touchstart', e => {
+          touchStartX = e.changedTouches[0].screenX;
+        });
+        card.addEventListener('touchend', e => {
+          touchEndX = e.changedTouches[0].screenX;
+          handleSwipe(card);
+        });
+      });
+
+      function handleSwipe(card) {
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 50) {
+          card.style.transform = `translateX(${diff > 0 ? '-10px' : '10px'})`;
+          setTimeout(() => {
+            card.style.transform = '';
+          }, 200);
+        }
+      }
+
+      // Cinematic 3D Tilt Effect
+      document.querySelectorAll('.tilt-3d').forEach(function(el) {
+        el.addEventListener('mousemove', function(e) {
+          var rect = this.getBoundingClientRect();
+          var x = (e.clientX - rect.left) / rect.width;
+          var y = (e.clientY - rect.top) / rect.height;
+          var tiltX = (y - 0.5) * 12;
+          var tiltY = (x - 0.5) * -12;
+          this.style.transform = 'perspective(800px) rotateX(' + tiltX + 'deg) rotateY(' + tiltY + 'deg) scale3d(1.02,1.02,1.02)';
+        });
+        el.addEventListener('mouseleave', function() {
+          this.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+        });
+      });
+
+      // Cinematic mouse glow tracker
+      document.querySelectorAll('.artwork-card.cinematic').forEach(function(card) {
+        card.addEventListener('mousemove', function(e) {
+          var rect = this.getBoundingClientRect();
+          var x = ((e.clientX - rect.left) / rect.width) * 100;
+          var y = ((e.clientY - rect.top) / rect.height) * 100;
+          this.style.setProperty('--mouse-x', x + '%');
+          this.style.setProperty('--mouse-y', y + '%');
+        });
+      });
+
+      // Reveal images on scroll
+      var revealObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal-img').forEach(function(img) {
+        revealObserver.observe(img);
+      });
+
+      // Generate Sparkling Stars Background
+      function createStars() {
+        const container = document.getElementById('starsContainer');
+        if (!container) return;
+        
+        const starCount = 50;
+        for (let i = 0; i < starCount; i++) {
+          const star = document.createElement('div');
+          star.className = 'star';
+          star.style.width = `${Math.random() * 4 + 2}px`;
+          star.style.height = star.style.width;
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 100}%`;
+          star.style.animationDelay = `${Math.random() * 3}s`;
+          star.style.animationDuration = `${Math.random() * 2 + 2}s`;
+          container.appendChild(star);
+        }
+      }
+      createStars();
+
+      // Add sparkle effect to logo on hover
+      const logoLink = document.querySelector('.sparkle-logo');
+      if (logoLink) {
+        logoLink.addEventListener('mouseenter', () => {
+          document.querySelectorAll('.sparkle').forEach(s => {
+            s.style.animationDuration = '0.8s';
+          });
+        });
+        logoLink.addEventListener('mouseleave', () => {
+          document.querySelectorAll('.sparkle').forEach(s => {
+            s.style.animationDuration = '3s';
+          });
+        });
+      }
+
+      // Navbar scroll effect for logo
+      const navbar = document.getElementById('navbar');
+      if (navbar) {
+        window.addEventListener('scroll', () => {
+          if (window.scrollY > 100) {
+            navbar.classList.add('scale-[1.02]');
+            logoLink?.classList.add('scrolled');
+          } else {
+            navbar.classList.remove('scale-[1.02]');
+            logoLink?.classList.remove('scrolled');
+          }
+        });
+      }
+    })();
+  </script>
+  <script>
+    // Update cart count on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      updateCartCount();
+    });
+    
+    async function updateCartCount() {
+      try {
+        const response = await fetch('/orders/cart/api/');
+        if (response.ok) {
+          const data = await response.json();
+          const badge = document.getElementById('cartCount');
+          if (badge) {
+            if (data.total_items > 0) {
+              badge.textContent = data.total_items;
+              badge.classList.remove('hidden');
+            } else {
+              badge.classList.add('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        console.log('Cart API not available');
+      }
+    }
+    
+    // Handle add to cart forms — submit then redirect to cart
+    document.querySelectorAll('form[action*="add-to-cart"]').forEach(form => {
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const action = this.action;
+        
+        try {
+          const response = await fetch(action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          });
+          
+          if (response.ok) {
+            updateCartCount();
+            const btn = this.querySelector('button');
+            if (btn) {
+              const originalText = btn.innerHTML;
+              btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+              btn.classList.add('bg-green-600');
+              setTimeout(() => { window.location.href = '/orders/cart/'; }, 400);
+            } else {
+              window.location.href = '/orders/cart/';
+            }
+          } else {
+            // Server error — reload page to show Django messages
+            location.reload();
+          }
+        } catch (e) {
+          window.location.href = '/orders/cart/';
+        }
+      });
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,749 @@
+{% extends "luxe_base.html" %}
+{% load static %}
+{% block title %}{{ artwork.title }} – DukeVadis Gallery{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="{{ artwork.description|striptags|truncatewords:30|default:'View this artwork by Duke Vadis' }}">
+  <link rel="canonical" href="{% block canonical %}{{ meta.canonical }}{% endblock %}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ artwork.title }} by Duke Vadis">
+  <meta property="og:description" content="{{ artwork.description|striptags|truncatewords:30|default:'View this artwork by Duke Vadis' }}">
+  <meta property="og:url" content="{{ meta.canonical }}">
+  <meta property="og:site_name" content="{{ meta.site_name }}">
+  <meta property="og:locale" content="en_US">
+  {% if artwork.main_image %}<meta property="og:image" content="{{ artwork.main_image.url }}">{% endif %}
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="1200">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="{{ meta.twitter_handle }}">
+  <meta name="twitter:title" content="{{ artwork.title }} by Duke Vadis">
+  <meta name="twitter:description" content="{{ artwork.description|striptags|truncatewords:30|default:'View this artwork by Duke Vadis' }}">
+  {% if artwork.main_image %}<meta name="twitter:image" content="{{ artwork.main_image.url }}">{% endif %}
+{% endblock %}
+
+{% block extra_meta %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  "name": "{{ artwork.title|escapejs }}",
+  "description": "{{ artwork.description|striptags|escapejs|default:'' }}",
+  "url": "{{ meta.canonical }}",
+  {% if artwork.main_image %}"image": "{{ artwork.main_image.url }}",{% endif %}
+  "creator": {
+    "@type": "Person",
+    "name": "Duke Vadis"
+  },
+  "dateCreated": "{{ artwork.year_created }}",
+  "artMedium": "{{ artwork.medium|default:'' }}",
+  "artform": "{{ artwork.get_artwork_type_display }}",
+  "genre": "{{ artwork.get_category_display }}",
+  "width": "{{ artwork.width }} cm",
+  "height": "{{ artwork.height }} cm",
+  "offers": {
+    "@type": "Offer",
+    "price": "{{ artwork.get_display_price }}",
+    "priceCurrency": "EUR",
+    "availability": "{% if artwork.availability_status == 'available' %}https://schema.org/InStock{% else %}https://schema.org/SoldOut{% endif %}"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 pt-28 pb-16">
+  <div class="grid lg:grid-cols-2 gap-8 lg:gap-16">
+
+    <!-- ====== LEFT: IMAGE GALLERY ====== -->
+    <div class="lg:sticky lg:top-28 lg:self-start" data-animate="fade-up">
+
+      <!-- Main image with frame preview + zoom -->
+      <div id="framePreview" class="relative overflow-hidden rounded-2xl bg-luxury-card transition-all duration-500 group cursor-crosshair">
+        <img
+          src="{{ artwork.main_image.url }}"
+          alt="{{ artwork.title }} by Duke Vadis"
+          class="w-full h-auto select-none pointer-events-none"
+          id="mainImage"
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+        >
+
+        <!-- Zoom lens (desktop only) -->
+        <div id="zoomLens" class="hidden lg:block absolute pointer-events-none z-10 w-40 h-40 border-2 border-luxury-gold rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-2xl -translate-x-1/2 -translate-y-1/2" style="display:none"></div>
+
+        <!-- Zoom result panel -->
+        <div id="zoomResult" class="hidden lg:block absolute top-0 left-[calc(100%+16px)] w-[450px] h-[450px] border border-white/10 rounded-xl overflow-hidden shadow-2xl z-30 bg-luxury-black opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" style="display:none"></div>
+
+        <!-- Fullscreen button -->
+        <button onclick="openFullscreen()" class="absolute top-4 right-4 z-20 w-12 h-12 rounded-xl flex items-center justify-center bg-black/40 backdrop-blur-sm border border-white/10 text-white/70 hover:text-luxury-gold hover:border-luxury-gold/30 transition-all duration-300 opacity-0 group-hover:opacity-100">
+          <i class="fas fa-expand text-lg"></i>
+        </button>
+
+        {% if not artwork.has_original_available or not artwork.original_price %}
+        {% endif %}
+      </div>
+
+      <!-- Thumbnails strip -->
+      {% if artwork.additional_images.all %}
+      <div class="flex gap-3 mt-4 overflow-x-auto pb-2 thumbnails-row">
+        <button class="thumbnail-btn active w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 border-luxury-gold transition-all duration-300" onclick="switchImage(this, '{{ artwork.main_image.url }}')">
+          <img src="{{ artwork.main_image.url }}" alt="" class="w-full h-full object-cover">
+        </button>
+        {% for img in artwork.additional_images.all %}
+        <button class="thumbnail-btn w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 border-transparent hover:border-luxury-gold/50 transition-all duration-300" onclick="switchImage(this, '{{ img.image.url }}')">
+          <img src="{{ img.thumbnail_url }}" alt="{{ artwork.title }} detail" class="w-full h-full object-cover" loading="lazy" decoding="async">
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- ====== RIGHT: DETAILS ====== -->
+    <div data-animate="fade-up">
+
+      <p class="text-luxury-gold text-xs uppercase tracking-[0.25em] font-medium mb-3">{{ artwork.get_category_display }}</p>
+
+      <h1 class="text-4xl md:text-5xl lg:text-6xl font-display text-white leading-[1.08] mb-3">{{ artwork.title }}</h1>
+
+      <!-- Luxury Badges -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        {% if artwork.collector_favorite %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] bg-rose-500/15 text-rose-400 border border-rose-500/20">
+          <i class="fas fa-heart" style="font-size:8px"></i> Collector Favorite
+        </span>
+        {% endif %}
+        {% if artwork.museum_grade %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] bg-amber-500/15 text-amber-400 border border-amber-500/20">
+          <i class="fas fa-award" style="font-size:8px"></i> Museum Grade
+        </span>
+        {% endif %}
+        {% if artwork.limited_edition %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] bg-violet-500/15 text-violet-400 border border-violet-500/20">
+          <i class="fas fa-star" style="font-size:8px"></i> Limited Edition
+        </span>
+        {% endif %}
+      </div>
+
+      <p class="text-white/50 text-lg mb-8">by <a href="{% url 'profile' %}" class="text-white hover:text-luxury-gold transition-colors font-medium border-b border-white/10 hover:border-luxury-gold/50">Duke Vadis</a></p>
+
+      <!-- Info grid -->
+      <div class="grid grid-cols-3 gap-6 mb-10 py-8 border-y border-white/5">
+        <div>
+          <p class="text-white/30 text-[11px] uppercase tracking-[0.2em] mb-1.5">Year</p>
+          <p class="text-white font-display text-lg">{{ artwork.year_created }}</p>
+        </div>
+        <div>
+          <p class="text-white/30 text-[11px] uppercase tracking-[0.2em] mb-1.5">Medium</p>
+          <p class="text-white font-display text-lg">{{ artwork.medium|default:"—" }}</p>
+        </div>
+        <div>
+          <p class="text-white/30 text-[11px] uppercase tracking-[0.2em] mb-1.5">Dimensions</p>
+          <p class="text-white font-display text-lg">{{ artwork.width }} &times; {{ artwork.height }}{% if artwork.depth %} &times; {{ artwork.depth }}{% endif %} cm</p>
+        </div>
+      </div>
+
+      <!-- ====== ORIGINAL PURCHASE / STATUS ====== -->
+      {% if artwork.original_price %}
+      <div class="mb-12">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-white font-display text-xl">Original Artwork</h3>
+          {% if artwork.original_is_sold %}
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.15em] bg-red-500/15 text-red-400 border border-red-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
+            Original Sold
+          </span>
+          {% elif artwork.original_status == 'reserved' %}
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-medium uppercase tracking-[0.15em] bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            Reserved
+          </span>
+          {% else %}
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-medium uppercase tracking-[0.15em] bg-green-500/15 text-green-400 border border-green-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+            Available
+          </span>
+          {% endif %}
+        </div>
+
+        {% if artwork.original_is_sold %}
+        <div class="glass-strong rounded-2xl p-6 border border-red-500/10">
+          <p class="text-white/50 text-sm leading-relaxed">
+            The original <strong class="text-white/80">{{ artwork.title }}</strong> has been sold.
+          </p>
+          {% if artwork.has_prints_available %}
+          <p class="text-luxury-gold text-sm mt-2">Fine art prints are still available below.</p>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="text-5xl md:text-6xl font-display text-luxury-gold mb-6 tracking-tight">&pound;{{ artwork.original_price }}</p>
+        <form method="post" action="{% url 'orders:add-to-cart' artwork.slug %}" class="add-to-cart-form">
+          {% csrf_token %}
+          <input type="hidden" name="purchase_type" value="original">
+          <button type="submit" class="btn-magnetic w-full py-5 rounded-2xl text-base font-medium uppercase tracking-[0.15em] text-luxury-black group flex items-center justify-center gap-3">
+            <span>Buy Original</span>
+            <i class="fas fa-arrow-right group-hover:translate-x-1.5 transition-transform duration-300"></i>
+          </button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- ====== PRINT PURCHASE ====== -->
+      {% if artwork.has_prints_available %}
+      <div class="mb-10">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-px bg-luxury-gold/30"></div>
+          <h3 class="text-white/60 text-xs uppercase tracking-[0.2em] font-medium">Purchase a Print</h3>
+          <div class="flex-1 h-px bg-white/5"></div>
+        </div>
+
+        <!-- Scarcity message -->
+        {% with scarcity=artwork.get_scarcity_message %}
+          {% if scarcity %}
+          <div class="mb-5">
+            {% if scarcity == "Sold Out" %}
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-[0.15em] bg-red-500/15 text-red-400 border border-red-500/20">
+              <i class="fas fa-times-circle"></i> {{ scarcity }}
+            </span>
+            {% else %}
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-[0.15em] bg-amber-500/15 text-amber-400 border border-amber-500/20">
+              <i class="fas fa-clock"></i> {{ scarcity }}
+            </span>
+            {% endif %}
+          </div>
+          {% endif %}
+        {% endwith %}
+
+        <!-- Limited edition info -->
+        {% if artwork.limited_edition and artwork.edition_count %}
+        <div class="mb-4 px-4 py-2.5 rounded-xl bg-violet-500/5 border border-violet-500/10">
+          <p class="text-violet-300 text-xs flex items-center gap-2">
+            <i class="fas fa-certificate"></i>
+            Limited edition of {{ artwork.edition_count }}{% if artwork.signed_prints %} — signed by the artist{% endif %}
+          </p>
+        </div>
+        {% endif %}
+
+        <div id="pricingSection" class="space-y-5">
+
+          <!-- Size -->
+          <div>
+            <label class="text-white/40 text-[11px] uppercase tracking-[0.2em] block mb-2.5 font-medium">Size</label>
+            <div class="grid grid-cols-4 gap-2">
+              {% for key, label in print_size_choices %}
+              <button type="button" class="variation-btn size-btn px-3 py-2.5 rounded-xl text-sm border border-white/10 text-gray-400 hover:border-luxury-gold hover:text-white transition-all duration-300 {% if forloop.first %}active{% endif %}" data-size="{{ key }}">
+                {{ label }}
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Material -->
+          <div>
+            <label class="text-white/40 text-[11px] uppercase tracking-[0.2em] block mb-2.5 font-medium">Material</label>
+            <div class="grid grid-cols-2 gap-2">
+              {% for key, label in print_material_choices %}
+              <button type="button" class="variation-btn material-btn px-3 py-2.5 rounded-xl text-sm border border-white/10 text-gray-400 hover:border-luxury-gold hover:text-white transition-all duration-300 {% if forloop.first %}active{% endif %}" data-material="{{ key }}">
+                {{ label }}
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Finish -->
+          <div>
+            <label class="text-white/40 text-[11px] uppercase tracking-[0.2em] block mb-2.5 font-medium">Finish</label>
+            <div class="grid grid-cols-2 gap-2">
+              {% for key, label in print_finish_choices %}
+              <button type="button" class="variation-btn finish-btn px-3 py-2.5 rounded-xl text-sm border border-white/10 text-gray-400 hover:border-luxury-gold hover:text-white transition-all duration-300 {% if forloop.first %}active{% endif %}" data-finish="{{ key }}">
+                {{ label }}
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Frame -->
+          <div>
+            <label class="text-white/40 text-[11px] uppercase tracking-[0.2em] block mb-2.5 font-medium">Frame</label>
+            <div class="grid grid-cols-4 gap-2">
+              {% for key, label in frame_choices %}
+              <button type="button" class="variation-btn frame-btn px-3 py-2.5 rounded-xl text-sm border border-white/10 text-gray-400 hover:border-luxury-gold hover:text-white transition-all duration-300 {% if forloop.first %}active{% endif %}" data-frame="{{ key }}">
+                {{ label }}
+              </button>
+              {% endfor %}
+            </div>
+            <div id="framePriceInfo" class="text-white/30 text-xs mt-2"></div>
+          </div>
+
+          <!-- Price + Buy button -->
+          <div class="glass-strong rounded-2xl p-6 mt-6">
+            <div class="flex items-center justify-between mb-5">
+              <span class="text-white/50 text-sm">Total</span>
+              <span class="text-3xl font-display text-luxury-gold" id="displayPrintPrice">&pound;0.00</span>
+            </div>
+            <form method="post" action="{% url 'orders:add-to-cart' artwork.slug %}" class="add-to-cart-form">
+              {% csrf_token %}
+              <input type="hidden" name="purchase_type" value="print">
+              <input type="hidden" name="print_option_id" id="printOptionIdInput" value="">
+              <input type="hidden" name="frame_option_id" id="frameOptionIdInput" value="">
+              <button type="submit" class="btn-magnetic w-full py-4 rounded-xl text-sm font-medium uppercase tracking-[0.15em] text-luxury-black group flex items-center justify-center gap-3">
+                <i class="fas fa-shopping-bag"></i>
+                <span>Buy Print</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ====== ACTION BUTTONS ====== -->
+      <div class="flex gap-4 mb-10">
+        <a href="{% url 'orders:inquiry' artwork.slug %}" class="flex-1 btn-outline py-4 rounded-xl text-sm uppercase tracking-[0.12em] text-center flex items-center justify-center gap-2.5">
+          <i class="fas fa-envelope"></i>
+          <span>Make Inquiry</span>
+        </a>
+        <button type="button" class="flex-1 btn-outline py-4 rounded-xl text-sm uppercase tracking-[0.12em] flex items-center justify-center gap-2.5 transition-all duration-300 wishlist-btn {% if is_favorited %}active{% endif %}"
+                onclick="toggleWishlist(this)" data-artwork-id="{{ artwork.id }}">
+          <i class="fas fa-heart heart-icon"></i>
+          <span class="wishlist-text">{% if is_favorited %}Favorited{% else %}Wishlist{% endif %}</span>
+        </button>
+      </div>
+
+      <!-- ====== DESCRIPTION ====== -->
+      {% if artwork.description %}
+      <div class="border-t border-white/5 pt-8">
+        <h4 class="text-white/30 text-[11px] uppercase tracking-[0.2em] mb-4 font-medium">About this artwork</h4>
+        <div class="text-white/60 leading-relaxed prose prose-invert prose-sm max-w-none">
+          {{ artwork.description|safe }}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<!-- ====== RELATED ARTWORKS ====== -->
+{% if related %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 pb-24" data-animate="fade-up">
+  <div class="text-center mb-14">
+    <p class="text-luxury-gold text-xs uppercase tracking-[0.25em] mb-3 font-medium">Related Works</p>
+    <h2 class="text-3xl md:text-4xl font-display text-white">More in {{ artwork.get_category_display }}</h2>
+    <div class="w-10 h-px bg-luxury-gold mx-auto mt-4"></div>
+  </div>
+  <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children">
+    {% for rel in related %}
+    <a href="{% url 'gallery:detail' rel.slug %}" class="artwork-card group relative rounded-2xl overflow-hidden block" data-animate="scale-in">
+      <div class="aspect-[3/4]">
+        {% if rel.thumbnail_url %}
+          <img src="{{ rel.thumbnail_url }}" alt="{{ rel.title }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
+        {% endif %}
+      </div>
+      <div class="overlay">
+        <div class="overlay-content">
+          <h3 class="text-white font-display text-lg">{{ rel.title }}</h3>
+          <p class="text-luxury-gold text-sm mt-1">&pound;{{ rel.get_display_price }}</p>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ====== FULLSCREEN VIEWER ====== -->
+<div id="fullscreenViewer" class="fixed inset-0 z-[9999] bg-[#050508] hidden" onclick="closeFullscreen(event)">
+  <div class="absolute top-6 right-6 z-20 flex gap-3">
+    <button onclick="event.stopPropagation(); zoomFullscreen(-1)" class="glass-strong w-12 h-12 rounded-xl flex items-center justify-center text-white/70 hover:text-luxury-gold transition-all" title="Zoom out">
+      <i class="fas fa-minus"></i>
+    </button>
+    <button onclick="event.stopPropagation(); zoomFullscreen(1)" class="glass-strong w-12 h-12 rounded-xl flex items-center justify-center text-white/70 hover:text-luxury-gold transition-all" title="Zoom in">
+      <i class="fas fa-plus"></i>
+    </button>
+    <button onclick="closeFullscreen()" class="glass-strong w-12 h-12 rounded-xl flex items-center justify-center text-white/70 hover:text-red-400 transition-all" title="Close">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+  <p class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 text-white/30 text-xs tracking-wide">
+    Scroll to zoom &middot; Drag to pan
+  </p>
+  <div id="fullscreenContainer" class="w-full h-full flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing">
+    <img id="fullscreenImage" src="{{ artwork.main_image.url }}" alt="{{ artwork.title }}" class="max-w-none select-none" style="max-width:90vw; max-height:90vh;">
+  </div>
+</div>
+
+<!-- Hidden data for price lookup -->
+<div style="display:none;">
+{% for po in artwork.print_options.all %}
+  <span class="print-option-id" data-size="{{ po.size }}" data-material="{{ po.material }}" data-finish="{{ po.finish }}" data-id="{{ po.id }}"></span>
+{% endfor %}
+{% for fo in artwork.frame_options.all %}
+  <span class="frame-option-id" data-frame="{{ fo.frame_type }}" data-id="{{ fo.id }}"></span>
+{% endfor %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var printPrices = {{ print_prices_json|safe }};
+var framePrices = {{ frame_prices_json|safe }};
+
+var currentSelection = {
+  size: '{{ print_size_choices.0.0|default:"" }}',
+  material: '{{ print_material_choices.0.0|default:"" }}',
+  finish: '{{ print_finish_choices.0.0|default:"" }}',
+  frame: 'frameless'
+};
+
+// ---- Print Variation Selection ----
+document.querySelectorAll('.variation-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var type = null;
+    if (this.classList.contains('size-btn')) type = 'size';
+    else if (this.classList.contains('material-btn')) type = 'material';
+    else if (this.classList.contains('finish-btn')) type = 'finish';
+    else if (this.classList.contains('frame-btn')) type = 'frame';
+    if (!type) return;
+
+    var value = this.dataset[type];
+    currentSelection[type] = value;
+
+    var group = this.parentElement;
+    group.querySelectorAll('.variation-btn').forEach(function(b) {
+      b.classList.remove('active', 'border-luxury-gold', 'text-white', 'bg-luxury-gold/10');
+    });
+    this.classList.add('active', 'border-luxury-gold', 'text-white', 'bg-luxury-gold/10');
+
+    updatePricing();
+    updateFramePreview();
+    updateFramePriceInfo();
+  });
+});
+
+function getCurrentPrintPrice() {
+  var key = currentSelection.size + '_' + currentSelection.material + '_' + currentSelection.finish;
+  return printPrices[key] !== undefined ? printPrices[key] : null;
+}
+
+function getCurrentFramePrice() {
+  return framePrices[currentSelection.frame] !== undefined ? framePrices[currentSelection.frame] : 0;
+}
+
+function updateFramePriceInfo() {
+  var el = document.getElementById('framePriceInfo');
+  var fp = getCurrentFramePrice();
+  if (currentSelection.frame !== 'frameless' && fp > 0) {
+    el.textContent = 'Frame add-on: \u00a3' + fp.toFixed(2);
+  } else {
+    el.textContent = '';
+  }
+}
+
+function updateFramePreview() {
+  var container = document.getElementById('framePreview');
+  container.className = 'relative overflow-hidden rounded-2xl bg-luxury-card transition-all duration-500 group cursor-crosshair';
+  switch (currentSelection.frame) {
+    case 'black':
+      container.style.padding = '12px';
+      container.style.background = '#1a1a1a';
+      container.style.boxShadow = '0 0 0 2px #333, 0 0 0 4px #1a1a1a, 0 8px 32px rgba(0,0,0,0.4)';
+      break;
+    case 'gold':
+      container.style.padding = '12px';
+      container.style.background = 'linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c)';
+      container.style.boxShadow = '0 0 0 2px #8b6914, 0 8px 32px rgba(212,175,55,0.3)';
+      break;
+    case 'white':
+      container.style.padding = '12px';
+      container.style.background = '#f5f5f0';
+      container.style.boxShadow = '0 0 0 2px #ddd, 0 0 0 4px #f5f5f0, 0 8px 32px rgba(0,0,0,0.2)';
+      break;
+    default:
+      container.style.padding = '';
+      container.style.background = '';
+      container.style.boxShadow = '';
+  }
+  // re-attach fullscreen button since we replaced classList
+  var existing = container.querySelector('button');
+  if (!existing || !existing.hasAttribute('onclick')) {
+    var fsBtn = document.createElement('button');
+    fsBtn.innerHTML = '<i class="fas fa-expand text-lg"></i>';
+    fsBtn.onclick = function(e) { e.stopPropagation(); openFullscreen(); };
+    fsBtn.className = 'absolute top-4 right-4 z-20 w-12 h-12 rounded-xl flex items-center justify-center bg-black/40 backdrop-blur-sm border border-white/10 text-white/70 hover:text-luxury-gold hover:border-luxury-gold/30 transition-all duration-300 opacity-0 group-hover:opacity-100';
+    container.appendChild(fsBtn);
+  }
+}
+
+function updatePricing() {
+  var pp = getCurrentPrintPrice();
+  var fp = getCurrentFramePrice();
+  var priceEl = document.getElementById('displayPrintPrice');
+  var printOptionId = document.getElementById('printOptionIdInput');
+  var frameOptionId = document.getElementById('frameOptionIdInput');
+
+  if (pp !== null) {
+    var total = pp + fp;
+    priceEl.textContent = '\u00a3' + total.toFixed(2);
+
+    var size = currentSelection.size;
+    var material = currentSelection.material;
+    var finish = currentSelection.finish;
+    var matchingOption = document.querySelector('.print-option-id[data-size="' + size + '"][data-material="' + material + '"][data-finish="' + finish + '"]');
+    if (matchingOption) {
+      printOptionId.value = matchingOption.dataset.id;
+    }
+
+    var frameBtn = document.querySelector('.frame-btn.active');
+    if (frameBtn) {
+      var frameType = frameBtn.dataset.frame;
+      var frameOpt = document.querySelector('.frame-option-id[data-frame="' + frameType + '"]');
+      frameOptionId.value = frameOpt ? frameOpt.dataset.id : '';
+    }
+  } else {
+    priceEl.textContent = '\u00a3--';
+  }
+}
+
+// ---- Image Thumbnail Switching ----
+function switchImage(btn, url) {
+  var mainImg = document.getElementById('mainImage');
+  if (mainImg) mainImg.src = url;
+  document.querySelectorAll('.thumbnail-btn').forEach(function(b) {
+    b.classList.remove('border-luxury-gold');
+    b.classList.add('border-transparent');
+  });
+  btn.classList.remove('border-transparent');
+  btn.classList.add('border-luxury-gold');
+  // Update fullscreen image too
+  var fsImg = document.getElementById('fullscreenImage');
+  if (fsImg) fsImg.src = url;
+}
+
+// ---- Zoom Lens ----
+(function() {
+  var wrapper = document.getElementById('framePreview');
+  var mainImg = document.getElementById('mainImage');
+  var lens = document.getElementById('zoomLens');
+  var result = document.getElementById('zoomResult');
+
+  if (!wrapper || !mainImg || !lens || !result) return;
+
+  var ZOOM = 2.5;
+
+  function moveLens(e) {
+    var rect = wrapper.getBoundingClientRect();
+    var x = e.clientX - rect.left;
+    var y = e.clientY - rect.top;
+
+    var lensW = lens.offsetWidth;
+    var lensH = lens.offsetHeight;
+    var lx = x - lensW / 2;
+    var ly = y - lensH / 2;
+
+    lx = Math.max(0, Math.min(lx, rect.width - lensW));
+    ly = Math.max(0, Math.min(ly, rect.height - lensH));
+
+    lens.style.left = (lx + lensW / 2) + 'px';
+    lens.style.top = (ly + lensH / 2) + 'px';
+
+    var px = lx / rect.width;
+    var py = ly / rect.height;
+
+    var bgW = rect.width * ZOOM;
+    var bgH = rect.height * ZOOM;
+    result.style.backgroundImage = 'url(' + mainImg.src + ')';
+    result.style.backgroundSize = bgW + 'px ' + bgH + 'px';
+    result.style.backgroundPosition = (-px * bgW + result.offsetWidth / 2) + 'px ' + (-py * bgH + result.offsetHeight / 2) + 'px';
+  }
+
+  wrapper.addEventListener('mouseenter', function() {
+    lens.style.display = 'block';
+    result.style.display = 'block';
+  });
+
+  wrapper.addEventListener('mousemove', moveLens);
+
+  wrapper.addEventListener('mouseleave', function() {
+    lens.style.display = 'none';
+    result.style.display = 'none';
+  });
+})();
+
+// ---- Fullscreen Viewer ----
+var fsZoom = 1;
+var fsPanX = 0, fsPanY = 0;
+var fsDragging = false;
+var fsDragStartX, fsDragStartY;
+var fsImgEl = null;
+var fsContainer = null;
+
+function openFullscreen() {
+  var viewer = document.getElementById('fullscreenViewer');
+  fsImgEl = document.getElementById('fullscreenImage');
+  fsContainer = document.getElementById('fullscreenContainer');
+  fsZoom = 1;
+  fsPanX = 0;
+  fsPanY = 0;
+  applyFsTransform();
+  viewer.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeFullscreen(e) {
+  if (e && e.target !== e.currentTarget) return;
+  var viewer = document.getElementById('fullscreenViewer');
+  viewer.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function zoomFullscreen(dir) {
+  var step = 0.25;
+  fsZoom = Math.max(0.5, Math.min(5, fsZoom + (dir > 0 ? step : -step)));
+  applyFsTransform();
+}
+
+function applyFsTransform() {
+  if (!fsImgEl) return;
+  fsImgEl.style.transform = 'translate(' + fsPanX + 'px, ' + fsPanY + 'px) scale(' + fsZoom + ')';
+}
+
+// Fullscreen mouse wheel zoom
+document.getElementById('fullscreenViewer').addEventListener('wheel', function(e) {
+  if (e.target.closest('.glass-strong')) return;
+  e.preventDefault();
+  zoomFullscreen(e.deltaY < 0 ? 1 : -1);
+});
+
+// Fullscreen drag to pan
+fsContainer.addEventListener('mousedown', function(e) {
+  fsDragging = true;
+  fsDragStartX = e.clientX - fsPanX;
+  fsDragStartY = e.clientY - fsPanY;
+  fsContainer.classList.add('cursor-grabbing');
+  fsContainer.classList.remove('cursor-grab');
+});
+
+document.addEventListener('mousemove', function(e) {
+  if (!fsDragging) return;
+  fsPanX = e.clientX - fsDragStartX;
+  fsPanY = e.clientY - fsDragStartY;
+  applyFsTransform();
+});
+
+document.addEventListener('mouseup', function() {
+  fsDragging = false;
+  if (fsContainer) {
+    fsContainer.classList.remove('cursor-grabbing');
+    fsContainer.classList.add('cursor-grab');
+  }
+});
+
+// ---- Wishlist Toggle ----
+function toggleWishlist(btn) {
+  var artworkId = btn.dataset.artworkId;
+  var heartIcon = btn.querySelector('.heart-icon');
+  var textSpan = btn.querySelector('.wishlist-text');
+
+  fetch('{% url "gallery:toggle-favorite" %}', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-CSRFToken': '{{ csrf_token }}',
+      'X-Requested-With': 'XMLHttpRequest'
+    },
+    body: 'artwork_id=' + artworkId
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.favorited) {
+      btn.classList.add('active');
+      textSpan.textContent = 'Favorited';
+    } else {
+      btn.classList.remove('active');
+      textSpan.textContent = 'Wishlist';
+    }
+  })
+  .catch(function() {
+    // fallback: reload page
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{% url "gallery:toggle-favorite" %}';
+    var csrfInput = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = 'csrfmiddlewaretoken';
+    csrfInput.value = '{{ csrf_token }}';
+    form.appendChild(csrfInput);
+    var idInput = document.createElement('input');
+    idInput.type = 'hidden';
+    idInput.name = 'artwork_id';
+    idInput.value = artworkId;
+    form.appendChild(idInput);
+    document.body.appendChild(form);
+    form.submit();
+  });
+}
+
+// ---- Init ----
+(function() {
+  updatePricing();
+  updateFramePreview();
+  updateFramePriceInfo();
+  // Sync fullscreen image source
+  var fsImg = document.getElementById('fullscreenImage');
+  var mainImg = document.getElementById('mainImage');
+  if (fsImg && mainImg) fsImg.src = mainImg.src;
+})();
+</script>
+
+<style>
+.variation-btn.active {
+  border-color: #d4af37 !important;
+  color: #fff !important;
+  background: rgba(212, 175, 55, 0.1) !important;
+}
+.wishlist-btn.active {
+  background: rgba(239, 68, 68, 0.1) !important;
+  border-color: rgba(239, 68, 68, 0.3) !important;
+  color: #f87171 !important;
+}
+.wishlist-btn.active .heart-icon {
+  color: #f87171;
+}
+#framePreview {
+  transition: padding 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+}
+#framePreview img {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+}
+.thumbnails-row {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212,175,55,0.3) transparent;
+}
+.thumbnails-row::-webkit-scrollbar {
+  height: 4px;
+}
+.thumbnails-row::-webkit-scrollbar-thumb {
+  background: rgba(212,175,55,0.3);
+  border-radius: 2px;
+}
+#fullscreenViewer {
+  transition: opacity 0.3s ease;
+}
+#fullscreenViewer.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+#fullscreenViewer:not(.hidden) {
+  opacity: 1;
+}
+#fullscreenImage {
+  transition: transform 0.15s ease-out;
+}
+</style>
+{% endblock %}

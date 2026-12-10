@@ -1,0 +1,354 @@
+{% extends "luxe_base.html" %}
+{% load static %}
+{% block title %}DukeVadis Gallery – Where Art Meets Vision{% endblock %}
+{% block meta %}
+  <meta name="description" content="Discover the curated collection of Duke Vadis — original paintings, sculptures, and digital art from a Brussels-based artist.">
+  <link rel="canonical" href="{{ meta.canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DukeVadis Gallery – Where Art Meets Vision">
+  <meta property="og:description" content="Discover the curated collection of Duke Vadis — original paintings, sculptures, and digital art from a Brussels-based artist.">
+  <meta property="og:url" content="{{ meta.canonical }}">
+  <meta property="og:site_name" content="{{ meta.site_name }}">
+  <meta property="og:locale" content="en_US">
+  {% with first_artwork=featured_artworks|first %}{% if first_artwork.main_image %}<meta property="og:image" content="{{ first_artwork.main_image.url }}">{% endif %}{% endwith %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="{{ meta.twitter_handle }}">
+  <meta name="twitter:title" content="DukeVadis Gallery – Where Art Meets Vision">
+  <meta name="twitter:description" content="Discover the curated collection of Duke Vadis — original paintings, sculptures, and digital art from a Brussels-based artist.">
+  {% with first_artwork=featured_artworks|first %}{% if first_artwork.main_image %}<meta name="twitter:image" content="{{ first_artwork.main_image.url }}">{% endif %}{% endwith %}
+{% endblock %}
+
+{% block hero %}
+{% with hero=featured_artworks|first %}
+<section class="relative h-screen min-h-[700px] overflow-hidden" id="hero">
+  {% if hero and hero.main_image %}
+    <div class="absolute inset-0 parallax-hero">
+      <img src="{{ hero.main_image.url }}" alt="{{ hero.title }}" class="w-full h-full object-cover">
+    </div>
+  {% else %}
+    <div class="absolute inset-0" style="background:linear-gradient(135deg,#0a0a0a,#1a0a3e,#0a0a0a)"></div>
+  {% endif %}
+  <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-luxury-black via-transparent to-black/20"></div>
+
+  <div class="absolute inset-0 flex items-center z-10 px-6 lg:px-16">
+    <div class="max-w-3xl">
+      {% if hero %}
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4 font-accent hero-reveal">
+        Featured Masterpiece &mdash; {{ hero.get_category_display }}
+      </p>
+      <h1 class="text-5xl md:text-7xl lg:text-8xl font-display text-white leading-[0.95] mb-4 hero-reveal">
+        {{ hero.title }}
+      </h1>
+      <p class="text-gray-400 text-lg md:text-xl font-light max-w-xl mb-8 hero-reveal">
+        {{ hero.medium|default:"A visionary work by Duke Vadis" }}
+      </p>
+      <div class="flex flex-wrap gap-4 hero-reveal">
+        <a href="{% url 'gallery:detail' hero.slug %}" class="btn-magnetic px-8 py-3.5 rounded-full text-sm uppercase tracking-[0.15em] text-luxury-black font-bold flex items-center gap-3 group">
+          <span>View Artwork</span>
+          <i class="fas fa-arrow-right group-hover:translate-x-1.5 transition-transform duration-300"></i>
+        </a>
+        <a href="{% url 'gallery:list' %}" class="btn-outline px-8 py-3.5 rounded-full text-sm uppercase tracking-[0.15em] flex items-center gap-3">
+          <i class="fas fa-th"></i>
+          <span>Browse Gallery</span>
+        </a>
+      </div>
+      {% else %}
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4 font-accent hero-reveal">Est. 2024</p>
+      <h1 class="text-5xl md:text-7xl lg:text-8xl font-display text-white leading-[0.95] mb-4 hero-reveal">
+        Where Art<br>
+        <span class="text-luxury-gold">Meets Vision</span>
+      </h1>
+      <p class="text-gray-400 text-lg md:text-xl font-light max-w-xl mb-8 hero-reveal">A curated journey through exceptional works that inspire, provoke, and transform.</p>
+      <div class="flex flex-wrap gap-4 hero-reveal">
+        <a href="{% url 'gallery:list' %}" class="btn-magnetic px-8 py-3.5 rounded-full text-sm uppercase tracking-[0.15em] text-luxury-black font-bold">Explore Gallery</a>
+        <a href="{% url 'profile' %}" class="btn-outline px-8 py-3.5 rounded-full text-sm uppercase tracking-[0.15em]">Meet the Artist</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3 hero-reveal">
+    <span class="text-white/30 text-xs uppercase tracking-[0.2em]">Scroll</span>
+    <div class="w-5 h-8 border-2 border-white/20 rounded-full flex justify-center">
+      <div class="w-1 h-2 bg-luxury-gold rounded-full mt-2 animate-scroll-dot"></div>
+    </div>
+  </div>
+
+  <!-- Slide navigation dots -->
+  <div class="absolute bottom-10 right-10 z-10 flex flex-col gap-2 hero-reveal">
+    {% for artwork in featured_artworks|slice:":5" %}
+    <button class="w-2 h-2 rounded-full transition-all duration-500 hover:bg-luxury-gold {% if forloop.first %}bg-luxury-gold h-4{% else %}bg-white/20{% endif %}" onclick="goToSlide({{ forloop.counter0 }})" aria-label="Slide {{ forloop.counter }}"></button>
+    {% endfor %}
+  </div>
+</section>
+{% endwith %}
+
+{% if featured_artworks|length > 1 %}
+<div style="display:none;" id="heroData" data-titles="{{ featured_artworks|slice:'1:5'|length }}"></div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- ====== NEW ARRIVALS ====== -->
+<section class="max-w-7xl mx-auto px-6 py-28" data-animate="fade-up">
+  <div class="flex items-end justify-between mb-12">
+    <div>
+      <p class="text-luxury-gold uppercase tracking-[0.2em] text-xs mb-3 font-accent">Latest Works</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white">New Arrivals</h2>
+    </div>
+    <a href="{% url 'gallery:list' %}?ordering=-created_at" class="hidden md:flex items-center gap-2 text-luxury-gold hover:text-luxury-gold-light uppercase tracking-[0.15em] text-sm transition-colors group">
+      View All <i class="fas fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+    </a>
+  </div>
+
+  {% if new_arrivals %}
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+    {% for artwork in new_arrivals %}
+    <a href="{% url 'gallery:detail' artwork.slug %}" class="group relative overflow-hidden rounded-2xl bg-luxury-card block aspect-[3/4]" data-animate="scale-in">
+      {% if artwork.thumbnail_url %}
+      <img src="{{ artwork.thumbnail_url }}" alt="{{ artwork.title }}" class="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:rotate-1" loading="lazy">
+      {% endif %}
+      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+        <div class="absolute bottom-0 left-0 right-0 p-5 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+          <p class="text-luxury-gold text-xs uppercase tracking-[0.15em] mb-1">{{ artwork.get_category_display }}</p>
+          <h3 class="text-white font-display text-lg">{{ artwork.title }}</h3>
+          <p class="text-white/60 text-sm mt-1">&pound;{{ artwork.get_display_price }}</p>
+        </div>
+      </div>
+      {% if artwork.has_prints %}
+      <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider font-medium bg-luxury-gold/20 text-luxury-gold border border-luxury-gold/30 backdrop-blur-sm">
+        Prints Available
+      </span>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<!-- ====== LIMITED EDITION PRINTS ====== -->
+{% if limited_prints %}
+<section class="py-28 relative overflow-hidden" data-animate="fade-up">
+  <div class="absolute inset-0 bg-gradient-to-r from-luxury-dark/80 via-luxury-dark to-luxury-dark/80"></div>
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_right,_var(--tw-gradient-stops))] from-luxury-gold/5 via-transparent to-transparent"></div>
+
+  <div class="relative max-w-7xl mx-auto px-6">
+    <div class="flex items-center gap-4 mb-4">
+      <div class="h-px flex-1 bg-gradient-to-r from-transparent via-luxury-gold/30 to-transparent"></div>
+      <span class="text-luxury-gold uppercase tracking-[0.3em] text-xs font-accent">Exclusive</span>
+      <div class="h-px flex-1 bg-gradient-to-r from-transparent via-luxury-gold/30 to-transparent"></div>
+    </div>
+    <div class="text-center mb-14">
+      <h2 class="text-4xl md:text-5xl font-display text-white mb-4">Limited Edition Prints</h2>
+      <p class="text-gray-400 max-w-xl mx-auto">Signed, numbered, and certified — each print is a collectible work of art.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {% for artwork in limited_prints %}
+      <a href="{% url 'gallery:detail' artwork.slug %}" class="group relative" data-animate="scale-in">
+        <div class="relative overflow-hidden rounded-2xl bg-luxury-card aspect-[3/4]">
+          {% if artwork.thumbnail_url %}
+          <img src="{{ artwork.thumbnail_url }}" alt="{{ artwork.title }}" class="w-full h-full object-cover transition-all duration-700 group-hover:scale-110" loading="lazy">
+          {% endif %}
+          <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-500"></div>
+          <!-- Edition badge -->
+          <div class="absolute top-4 left-4 flex flex-col gap-2">
+            <span class="px-3 py-1.5 rounded-full text-[10px] uppercase tracking-wider font-bold bg-luxury-gold text-luxury-black">
+              Limited Edition
+            </span>
+            {% if artwork.edition_count %}
+            <span class="px-3 py-1.5 rounded-full text-[10px] uppercase tracking-wider bg-black/60 text-white/80 backdrop-blur-sm">
+              Ed. of {{ artwork.edition_count }}
+            </span>
+            {% endif %}
+          </div>
+          <div class="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-black/90 to-transparent">
+            <h3 class="text-white font-display text-lg">{{ artwork.title }}</h3>
+            <p class="text-luxury-gold text-sm mt-1">From &pound;{{ artwork.get_display_price }}</p>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-12">
+      <a href="{% url 'gallery:list' %}?has_prints=1" class="btn-outline px-8 py-3.5 rounded-full text-sm uppercase tracking-[0.15em] inline-flex items-center gap-3 group">
+        <span>Browse All Prints</span>
+        <i class="fas fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ====== ARTIST STATEMENT ====== -->
+<section class="max-w-7xl mx-auto px-6 py-28" data-animate="fade-up">
+  <div class="grid lg:grid-cols-5 gap-12 lg:gap-20 items-center">
+    <div class="lg:col-span-2">
+      <div class="relative">
+        <div class="aspect-[3/4] rounded-2xl overflow-hidden bg-luxury-card">
+          {% with first_artwork=featured_artworks|first %}
+          {% if first_artwork and first_artwork.main_image %}
+          <img src="{{ first_artwork.main_image.url }}" alt="" class="w-full h-full object-cover" loading="lazy">
+          {% endif %}
+          {% endwith %}
+        </div>
+        <div class="absolute -bottom-4 -right-4 w-24 h-24 rounded-2xl bg-luxury-gold/10 border border-luxury-gold/20 flex items-center justify-center backdrop-blur-sm">
+          <span class="text-luxury-gold text-3xl font-display font-bold">{{ featured_artworks|length }}+</span>
+        </div>
+      </div>
+    </div>
+    <div class="lg:col-span-3">
+      <p class="text-luxury-gold uppercase tracking-[0.2em] text-xs mb-3 font-accent">The Artist</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white mb-6">Duke Vadis</h2>
+      <div class="w-16 h-0.5 bg-luxury-gold mb-8"></div>
+      <div class="space-y-5 text-gray-400 leading-relaxed">
+        <p class="text-lg">Based in Brussels, Duke Vadis creates artworks that explore the boundaries between light, shadow, and human emotion. Each piece is a meditation on the spaces we inhabit — both physical and psychological.</p>
+        <p>Drawing from a diverse range of influences — from the Old Masters to contemporary digital culture — Duke's work defies easy categorization. It exists at the intersection of tradition and innovation, inviting viewers to see the world through a different lens.</p>
+        <p>With works held in private collections across Europe and North America, Duke Vadis continues to push the boundaries of visual storytelling.</p>
+      </div>
+      <div class="flex flex-wrap gap-6 mt-10">
+        <div class="text-center">
+          <p class="text-3xl font-display text-luxury-gold">{{ featured_artworks|length }}+</p>
+          <p class="text-gray-500 text-xs uppercase tracking-[0.15em] mt-1">Artworks</p>
+        </div>
+        <div class="w-px bg-white/10"></div>
+        <div class="text-center">
+          <p class="text-3xl font-display text-luxury-gold">{{ categories|length }}</p>
+          <p class="text-gray-500 text-xs uppercase tracking-[0.15em] mt-1">Categories</p>
+        </div>
+        <div class="w-px bg-white/10"></div>
+        <div class="text-center">
+          <p class="text-3xl font-display text-luxury-gold">5+</p>
+          <p class="text-gray-500 text-xs uppercase tracking-[0.15em] mt-1">Years Active</p>
+        </div>
+      </div>
+      <div class="mt-10">
+        <a href="{% url 'profile' %}" class="btn-outline px-8 py-3.5 rounded-full text-sm uppercase tracking-[0.15em] inline-flex items-center gap-3 group">
+          <span>Full Biography</span>
+          <i class="fas fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== POPULAR COLLECTIONS ====== -->
+{% if collections %}
+<section class="py-28 bg-luxury-dark/50" data-animate="fade-up">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-14">
+      <p class="text-luxury-gold uppercase tracking-[0.2em] text-xs mb-3 font-accent">Curated Sets</p>
+      <h2 class="text-4xl md:text-5xl font-display text-white">Popular Collections</h2>
+      <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-6"></div>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for collection in collections %}
+      <a href="{% url 'gallery:collection_detail' collection.slug %}" class="group relative overflow-hidden rounded-2xl h-80 block" data-animate="scale-in">
+        {% if collection.cover_image %}
+        <img src="{{ collection.cover_image.url }}" alt="{{ collection.title }}" class="w-full h-full object-cover transition-all duration-700 group-hover:scale-110" loading="lazy">
+        {% else %}
+        <div class="w-full h-full bg-gradient-to-br from-luxury-dark via-luxury-card to-luxury-dark flex items-center justify-center">
+          <span class="text-6xl opacity-20">&#9733;</span>
+        </div>
+        {% endif %}
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 right-0 p-6">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-luxury-gold text-xs uppercase tracking-[0.15em]">Collection</span>
+            <span class="w-4 h-px bg-luxury-gold/50"></span>
+            <span class="text-white/50 text-xs">{{ collection.artworks.count }} work{{ collection.artworks.count|pluralize }}</span>
+          </div>
+          <h3 class="text-white font-display text-2xl group-hover:text-luxury-gold transition-colors duration-300">{{ collection.title }}</h3>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-12">
+      <a href="{% url 'gallery:collections' %}" class="btn-outline px-8 py-3.5 rounded-full text-sm uppercase tracking-[0.15em] inline-flex items-center gap-3 group">
+        <span>All Collections</span>
+        <i class="fas fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ====== CTA ====== -->
+<section class="py-28 text-center px-6 relative overflow-hidden" data-animate="fade-up">
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-luxury-gold/5 via-transparent to-transparent"></div>
+  <div class="relative max-w-2xl mx-auto">
+    <h2 class="text-4xl md:text-5xl font-display text-white mb-6">Own a Piece of Vision</h2>
+    <p class="text-gray-400 text-lg font-light mb-10">Every artwork tells a story. Find the piece that speaks to you, or commission something entirely new.</p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="{% url 'gallery:list' %}" class="btn-magnetic px-8 py-3.5 rounded-full text-sm uppercase tracking-[0.15em] text-luxury-black font-bold">Browse Gallery</a>
+      <a href="{% url 'contact' %}" class="btn-outline px-8 py-3.5 rounded-full text-sm uppercase tracking-[0.15em]">Get in Touch</a>
+    </div>
+  </div>
+</section>
+
+<style>
+.animate-scroll-dot {
+  animation: scrollDot 1.5s ease-in-out infinite;
+}
+@keyframes scrollDot {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(8px); opacity: 0.3; }
+}
+.hero-reveal {
+  opacity: 0;
+  transform: translateY(40px);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Hero parallax
+  const hero = document.getElementById('hero');
+  if (hero) {
+    const heroImg = hero.querySelector('.parallax-hero img');
+    if (heroImg) {
+      window.addEventListener('scroll', function() {
+        const scrolled = window.scrollY;
+        heroImg.style.transform = `translateY(${scrolled * 0.3}px) scale(${1 + scrolled * 0.0005})`;
+        heroImg.style.filter = `brightness(${1 - scrolled * 0.0008})`;
+      }, { passive: true });
+    }
+  }
+
+  // Animate hero content with GSAP
+  if (typeof gsap !== 'undefined') {
+    gsap.to('.hero-reveal', {
+      y: 0,
+      opacity: 1,
+      duration: 1.2,
+      stagger: 0.15,
+      delay: 0.5,
+      ease: 'power4.out'
+    });
+  }
+
+  // Slide navigation dots
+  window.goToSlide = function(index) {
+    var dots = document.querySelectorAll('.hero-reveal ~ [class*="flex-col gap-2"] button');
+    if (dots.length) {
+      dots.forEach(function(d, i) {
+        d.classList.remove('bg-luxury-gold', 'h-4');
+        d.classList.add('bg-white/20');
+        if (i === index) {
+          d.classList.add('bg-luxury-gold', 'h-4');
+          d.classList.remove('bg-white/20');
+        }
+      });
+    }
+  };
+});
+</script>
+{% endblock %}

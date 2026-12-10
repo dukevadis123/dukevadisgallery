@@ -1,0 +1,217 @@
+{% extends "luxe_base.html" %}
+{% load static %}
+{% block title %}Your Cart – DukeVadis Gallery{% endblock %}
+{% block meta %}
+  <meta name="description" content="Review and purchase artworks in your shopping cart.">
+  <link rel="canonical" href="{{ meta.canonical }}">
+  <meta property="og:title" content="Your Cart – DukeVadis Gallery">
+  <meta property="og:description" content="Review and purchase artworks in your shopping cart.">
+{% endblock %}
+
+{% block content %}
+<div class="pt-28 pb-20 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-12" data-animate="fade-up">
+    <div class="text-center">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4 font-accent">Collection</p>
+      <h1 class="text-4xl md:text-6xl font-display text-white mb-4">Your Cart</h1>
+      {% if cart.items.count > 0 %}
+        <p class="text-gray-400">{{ cart.total_items }} item{{ cart.total_items|pluralize }} selected</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if cart.items.count > 0 %}
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="grid lg:grid-cols-3 gap-8 lg:gap-12">
+
+      <!-- ====== CART ITEMS ====== -->
+      <div class="lg:col-span-2 space-y-4">
+        {% for item in cart.items.all %}
+        <div class="group" data-animate="scale-in">
+          <div class="glass-strong rounded-2xl p-4 sm:p-6 flex flex-col sm:flex-row gap-5">
+            <!-- Image -->
+            <div class="w-full sm:w-28 h-28 flex-shrink-0 rounded-xl overflow-hidden bg-luxury-dark">
+              {% if item.artwork.main_image %}
+                <img src="{{ item.artwork.main_image.url }}" alt="{{ item.artwork.title }}" class="w-full h-full object-cover" loading="lazy">
+              {% else %}
+                <div class="w-full h-full flex items-center justify-center text-gray-600 text-3xl">&#127912;</div>
+              {% endif %}
+            </div>
+
+            <!-- Info -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <a href="{% url 'gallery:detail' item.artwork.slug %}" class="block">
+                    <h3 class="text-white font-display text-lg sm:text-xl group-hover:text-luxury-gold transition-colors truncate">{{ item.artwork.title }}</h3>
+                  </a>
+                  <p class="text-luxury-gold text-xs mt-1">{{ item.artwork.get_category_display }} &bull; {{ item.artwork.year_created }}</p>
+                  {% if item.print_option %}
+                  <p class="text-white/50 text-xs mt-1.5">
+                    <span class="text-white/70">Print:</span> {{ item.get_print_label }}
+                  </p>
+                  {% endif %}
+                  {% if item.frame_option and item.frame_option.frame_type != "frameless" %}
+                  <p class="text-white/50 text-xs mt-0.5">
+                    <span class="text-white/70">Frame:</span> {{ item.get_frame_label }}
+                  </p>
+                  {% endif %}
+                </div>
+
+                <!-- Remove -->
+                <form method="post" action="{% url 'orders:remove-from-cart' item.artwork.slug %}">
+                  {% csrf_token %}
+                  {% if item.print_option %}
+                  <input type="hidden" name="print_option_id" value="{{ item.print_option.id }}">
+                  {% endif %}
+                  <button type="submit" class="text-gray-500 hover:text-red-500 transition-colors p-2" title="Remove">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </form>
+              </div>
+
+              <div class="flex items-center justify-between mt-4 pt-4 border-t border-white/5">
+                <!-- Quantity -->
+                <form method="post" action="{% url 'orders:cart' %}" class="flex items-center gap-2">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="update_quantity">
+                  <input type="hidden" name="item_id" value="{{ item.id }}">
+                  {% if item.print_option %}
+                    {# prints: show static qty #}
+                    <span class="text-white/50 text-sm">Qty: 1</span>
+                    <input type="hidden" name="quantity" value="1">
+                  {% else %}
+                    <div class="flex items-center border border-white/10 rounded-xl overflow-hidden">
+                      <button type="button" class="qty-btn px-3 py-1.5 text-white/60 hover:text-white hover:bg-white/5 transition-colors text-sm" onclick="this.parentNode.querySelector('input[type=number]').stepDown(); this.closest('form').submit();">
+                        <i class="fas fa-minus"></i>
+                      </button>
+                      <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="1" class="w-12 text-center bg-transparent text-white text-sm border-x border-white/10 py-1.5" readonly>
+                      <button type="button" class="qty-btn px-3 py-1.5 text-white/60 hover:text-white hover:bg-white/5 transition-colors text-sm" onclick="this.parentNode.querySelector('input[type=number]').stepUp(); this.closest('form').submit();">
+                        <i class="fas fa-plus"></i>
+                      </button>
+                    </div>
+                  {% endif %}
+                </form>
+                <p class="text-white font-display text-lg">&pound;{{ item.unit_price }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <!-- Clear Cart -->
+        <form method="post" action="{% url 'orders:clear-cart' %}" class="mt-4">
+          {% csrf_token %}
+          <button type="submit" class="text-gray-500 hover:text-red-500 text-sm transition-colors flex items-center gap-2">
+            <i class="fas fa-trash"></i> Clear Cart
+          </button>
+        </form>
+      </div>
+
+      <!-- ====== ORDER SUMMARY ====== -->
+      <div class="lg:col-span-1">
+        <div class="glass-strong rounded-2xl p-6 lg:sticky lg:top-28" data-animate="fade-up">
+          <h3 class="text-white font-display text-xl mb-6">Order Summary</h3>
+
+          <!-- Items -->
+          <div class="space-y-3 mb-6">
+            {% for item in cart.items.all %}
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400 truncate mr-4 max-w-[180px]">{{ item.artwork.title }}{% if item.print_option %} (Print){% endif %}</span>
+              <span class="text-white">&pound;{{ item.subtotal }}</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="border-t border-white/10 pt-4 space-y-3">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400">Subtotal</span>
+              <span class="text-white">&pound;{{ cart.subtotal }}</span>
+            </div>
+            <!-- Shipping Estimator -->
+            <div class="border-t border-white/5 pt-3">
+              <label class="text-white/40 text-xs uppercase tracking-wider block mb-2">Shipping Method</label>
+              <form method="post" action="{% url 'orders:cart' %}" id="shippingForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="set_shipping">
+                <div class="space-y-2">
+                  <label class="flex items-center gap-3 p-3 rounded-xl border border-white/10 cursor-pointer hover:border-luxury-gold/30 transition-all has-[:checked]:border-luxury-gold has-[:checked]:bg-luxury-gold/5">
+                    <input type="radio" name="shipping_rate_id" value="" class="accent-luxury-gold" onchange="this.closest('form').submit()" {% if not cart.shipping_rate %}checked{% endif %}>
+                    <div class="flex-1">
+                      <p class="text-white/70 text-sm">No shipping (collection)</p>
+                    </div>
+                    <span class="text-white/50 text-xs">&mdash;</span>
+                  </label>
+                  {% for rate in shipping_rates %}
+                  <label class="flex items-center gap-3 p-3 rounded-xl border border-white/10 cursor-pointer hover:border-luxury-gold/30 transition-all has-[:checked]:border-luxury-gold has-[:checked]:bg-luxury-gold/5">
+                    <input type="radio" name="shipping_rate_id" value="{{ rate.id }}" class="accent-luxury-gold" onchange="this.closest('form').submit()" {% if cart.shipping_rate_id == rate.id %}checked{% endif %}>
+                    <div class="flex-1">
+                      <p class="text-white text-sm">{{ rate.name }}</p>
+                      {% if rate.estimated_days %}<p class="text-white/40 text-xs mt-0.5">{{ rate.estimated_days }}</p>{% endif %}
+                    </div>
+                    <span class="text-luxury-gold text-sm">&pound;{{ rate.price }}</span>
+                  </label>
+                  {% endfor %}
+                </div>
+              </form>
+            </div>
+            <div class="flex justify-between text-sm pt-2">
+              <span class="text-gray-400">Shipping</span>
+              <span class="text-white">&pound;{{ cart.shipping_cost }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-400">VAT (20%)</span>
+              <span class="text-white">&pound;{{ cart.tax_amount|floatformat:2 }}</span>
+            </div>
+          </div>
+
+          <div class="border-t border-white/10 pt-4 mt-4 flex justify-between items-center">
+            <span class="text-white font-display text-xl">Total</span>
+            <span class="text-luxury-gold font-display text-2xl">&pound;{{ cart.total_amount|floatformat:2 }}</span>
+          </div>
+
+          <a href="{% url 'orders:checkout' %}" class="btn-magnetic w-full mt-6 py-4 rounded-xl text-sm font-medium uppercase tracking-[0.15em] text-luxury-black flex items-center justify-center gap-3">
+            <i class="fas fa-lock"></i>
+            <span>Proceed to Checkout</span>
+          </a>
+
+          <p class="text-gray-600 text-xs text-center mt-4 flex items-center justify-center gap-3">
+            <span><i class="fab fa-stripe mr-1"></i> Stripe</span>
+            <span class="text-white/20">|</span>
+            <span><i class="fab fa-paypal mr-1"></i> PayPal</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Empty Cart -->
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 text-center py-16" data-animate="fade-up">
+    <div class="text-8xl mb-6 opacity-20">&#128722;</div>
+    <h2 class="text-2xl font-display text-white mb-4">Your cart is empty</h2>
+    <p class="text-gray-500 mb-8 max-w-md mx-auto">Discover exceptional artworks from Duke Vadis and build your personal collection.</p>
+    <a href="{% url 'gallery:list' %}" class="btn-magnetic px-8 py-4 rounded-xl text-sm font-medium uppercase tracking-wider text-luxury-black inline-flex items-center gap-3">
+      <i class="fas fa-eye"></i> Browse Gallery
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<style>
+.qty-btn {
+  -webkit-appearance: none;
+}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type=number] {
+  -moz-appearance: textfield;
+}
+</style>
+{% endblock %}

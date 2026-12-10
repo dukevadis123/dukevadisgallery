@@ -1,0 +1,49 @@
+{% extends "luxe_base.html" %}
+{% block title %}Sign Up – DukeVadis{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 pt-32 pb-16">
+  <div class="text-center mb-12" data-animate="fade-up">
+    <p class="text-luxury-gold uppercase tracking-[0.2em] text-xs mb-3">Join Us</p>
+    <h1 class="text-4xl md:text-5xl font-display text-white">Create Account</h1>
+    <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-6"></div>
+  </div>
+
+  <div class="max-w-md mx-auto" data-animate="fade-up">
+    <form method="post" class="space-y-5">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="bg-red-900/30 border border-red-500/50 rounded-lg px-5 py-3 text-sm text-red-300">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+      <div>
+        <label class="block text-gray-400 text-xs uppercase tracking-wider mb-2">Full Name</label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}<p class="text-red-400 text-xs mt-1">{% for e in form.full_name.errors %}{{ e }}{% endfor %}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-gray-400 text-xs uppercase tracking-wider mb-2">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}<p class="text-red-400 text-xs mt-1">{% for e in form.email.errors %}{{ e }}{% endfor %}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-gray-400 text-xs uppercase tracking-wider mb-2">Password</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}<p class="text-red-400 text-xs mt-1">{% for e in form.password1.errors %}{{ e }}{% endfor %}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-gray-400 text-xs uppercase tracking-wider mb-2">Confirm Password</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<p class="text-red-400 text-xs mt-1">{% for e in form.password2.errors %}{{ e }}{% endfor %}</p>{% endif %}
+      </div>
+      <button type="submit" class="w-full px-8 py-3 bg-luxury-gold text-luxury-black font-medium uppercase tracking-[0.15em] text-sm hover:bg-luxury-gold-light transition-all duration-300 rounded">
+        Sign Up
+      </button>
+    </form>
+    <p class="mt-6 text-center text-gray-500 text-sm">
+      Already have an account? <a href="{% url 'accounts:login' %}" class="text-luxury-gold hover:text-luxury-gold-light transition-colors">Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

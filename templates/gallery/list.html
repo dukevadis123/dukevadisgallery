@@ -1,0 +1,280 @@
+{% extends "luxe_base.html" %}
+{% load static %}
+{% block title %}Gallery – DukeVadis Collection{% endblock %}
+{% block meta %}
+  <meta name="description" content="Browse the full collection of artworks by Duke Vadis — original paintings, sculptures, and digital art.">
+  <link rel="canonical" href="{{ meta.canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gallery – DukeVadis Collection">
+  <meta property="og:description" content="Browse the full collection of artworks by Duke Vadis — original paintings, sculptures, and digital art.">
+  <meta property="og:url" content="{{ meta.canonical }}">
+  <meta property="og:site_name" content="{{ meta.site_name }}">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="{{ meta.twitter_handle }}">
+  <meta name="twitter:title" content="Gallery – DukeVadis Collection">
+  <meta name="twitter:description" content="Browse the full collection of artworks by Duke Vadis — original paintings, sculptures, and digital art.">
+{% endblock %}
+
+{% block content %}
+<div class="pt-28 pb-20">
+  <!-- Hero Section -->
+  <div class="max-w-7xl mx-auto px-6 mb-16" data-animate="fade-up">
+    <div class="text-center">
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4 font-accent">Collection</p>
+      <h1 class="text-5xl md:text-7xl font-display text-white mb-6">The Gallery</h1>
+      <p class="text-gray-400 text-lg max-w-2xl mx-auto">Explore our curated collection of exceptional artworks. Each piece tells a unique story.</p>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="max-w-7xl mx-auto px-6 mb-12" data-animate="fade-up">
+    <div class="glass-strong rounded-2xl p-3 flex flex-wrap justify-center gap-2">
+      <button class="filter-btn active px-6 py-3 rounded-xl text-sm font-accent uppercase tracking-wider transition-all duration-300" data-category="">
+        All
+      </button>
+      {% for cat_id, cat_name in categories %}
+        <button class="filter-btn px-6 py-3 rounded-xl text-sm font-accent uppercase tracking-wider transition-all duration-300 text-gray-400 hover:text-white" data-category="{{ cat_id }}">
+          {{ cat_name }}
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Masonry Gallery Grid -->
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="masonry-grid" id="galleryGrid">
+      {% for artwork in artworks %}
+        {% include "gallery/_artwork_card.html" with artwork=artwork %}
+      {% empty %}
+        <div class="text-center py-24" style="grid-column: 1 / -1;">
+          <div class="text-8xl mb-6 opacity-30">&#128221;</div>
+          <p class="text-gray-500 text-xl mb-4">No artworks found</p>
+          <a href="{% url 'gallery:list' %}" class="inline-flex items-center gap-2 text-luxury-gold hover:text-luxury-gold-light transition-colors">
+            View all artworks <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Loading spinner -->
+    <div id="loadMoreSentinel" class="text-center py-12 hidden">
+      <div class="inline-flex items-center gap-3 text-gray-500">
+        <div class="loader"></div>
+        <span class="text-sm">Loading more artworks...</span>
+      </div>
+    </div>
+
+    <!-- End marker -->
+    <div id="endMarker" class="text-center py-12 hidden">
+      <p class="text-gray-600 text-sm">You've reached the end of the collection</p>
+    </div>
+
+    <!-- Error state -->
+    <div id="loadError" class="text-center py-12 hidden">
+      <p class="text-gray-500 mb-4">Something went wrong loading more artworks.</p>
+      <button onclick="retryLoad()" class="btn-outline px-6 py-2.5 rounded-xl text-sm">Try Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden pagination data -->
+<div style="display:none" id="pageData"
+  data-current="{{ page_obj.number }}"
+  data-total="{{ page_obj.paginator.num_pages }}"
+  data-total-items="{{ page_obj.paginator.count }}"
+  data-next="{% if page_obj.has_next %}{{ page_obj.next_page_number }}{% endif %}"
+  data-category="{{ request.GET.category }}">
+</div>
+
+<style>
+.filter-btn {
+  position: relative;
+  overflow: hidden;
+}
+.filter-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(139,92,246,0.1));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: inherit;
+}
+.filter-btn:hover::before,
+.filter-btn.active::before {
+  opacity: 1;
+}
+.filter-btn.active {
+  color: #d4af37;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+/* Masonry grid */
+.masonry-grid {
+  column-count: 4;
+  column-gap: 1.5rem;
+}
+@media (max-width: 1200px) { .masonry-grid { column-count: 3; } }
+@media (max-width: 900px) { .masonry-grid { column-count: 2; } }
+@media (max-width: 600px) { .masonry-grid { column-count: 1; } }
+
+.masonry-grid > .artwork-card {
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+  display: inline-block;
+  width: 100%;
+}
+
+/* Loading spinner */
+.loader {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(212, 175, 55, 0.2);
+  border-top-color: #d4af37;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var pageData = document.getElementById('pageData');
+var currentPage = parseInt(pageData.dataset.current);
+var totalPages = parseInt(pageData.dataset.total);
+var nextPage = pageData.dataset.next ? parseInt(pageData.dataset.next) : null;
+var activeCategory = pageData.dataset.category || '';
+var isLoading = false;
+var allLoaded = nextPage === null;
+
+// Category filter
+document.querySelectorAll('.filter-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var cat = this.dataset.category;
+    document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+    this.classList.add('active');
+    activeCategory = cat;
+    currentPage = 1;
+    nextPage = 2;
+    allLoaded = false;
+    document.getElementById('galleryGrid').innerHTML = '';
+    document.getElementById('loadMoreSentinel').classList.add('hidden');
+    document.getElementById('endMarker').classList.add('hidden');
+    document.getElementById('loadError').classList.add('hidden');
+    fetchPage(1, cat, true);
+  });
+});
+
+function fetchPage(page, category, replace) {
+  isLoading = true;
+  var sentinel = document.getElementById('loadMoreSentinel');
+  sentinel.classList.remove('hidden');
+
+  var url = '/gallery/api/?page=' + page;
+  if (category) url += '&category=' + category;
+
+  fetch(url)
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      sentinel.classList.add('hidden');
+      var grid = document.getElementById('galleryGrid');
+
+      if (replace) grid.innerHTML = '';
+
+      data.results.forEach(function(item) {
+        var card = createCard(item);
+        grid.appendChild(card);
+        // Animate on appear
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        requestAnimationFrame(function() {
+          card.style.transition = 'all 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        });
+      });
+
+      currentPage = page;
+      nextPage = data.next ? page + 1 : null;
+      allLoaded = !data.next;
+
+      if (allLoaded) {
+        document.getElementById('endMarker').classList.remove('hidden');
+      }
+
+      isLoading = false;
+      pageData.dataset.current = page;
+      pageData.dataset.next = nextPage || '';
+    })
+    .catch(function() {
+      sentinel.classList.add('hidden');
+      document.getElementById('loadError').classList.remove('hidden');
+      isLoading = false;
+    });
+}
+
+function createCard(item) {
+  var div = document.createElement('div');
+  div.className = 'artwork-card group relative overflow-hidden rounded-2xl bg-luxury-card block cursor-pointer';
+
+  var imgUrl = item.thumbnail_url || '';
+  var catDisplay = item.category_display || item.category;
+
+  div.innerHTML =
+    '<a href="/gallery/' + item.slug + '/" class="block">' +
+      '<div class="relative overflow-hidden">' +
+        '<div class="aspect-[3/4]">' +
+          (imgUrl
+            ? '<img src="' + imgUrl + '" alt="' + escapeHtml(item.title) + '" class="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:rotate-1" loading="lazy">'
+            : '<div class="w-full h-full bg-luxury-card flex items-center justify-center"><span class="text-gray-600 text-4xl">&#127912;</span></div>'
+          ) +
+        '</div>' +
+        '<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">' +
+          '<div class="absolute bottom-0 left-0 right-0 p-5 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">' +
+            '<span class="inline-block text-luxury-gold text-xs uppercase tracking-[0.15em] mb-1">' + escapeHtml(catDisplay) + '</span>' +
+            '<h3 class="text-white font-display text-lg">' + escapeHtml(item.title) + '</h3>' +
+            '<p class="text-white/60 text-sm mt-1">&pound;' + escapeHtml(item.display_price || item.price) + '</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</a>';
+
+  return div;
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  var div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+window.retryLoad = function() {
+  document.getElementById('loadError').classList.add('hidden');
+  if (nextPage) fetchPage(nextPage, activeCategory, false);
+};
+
+// Infinite scroll via IntersectionObserver
+var observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting && !isLoading && !allLoaded) {
+      var next = nextPage;
+      if (next && next <= totalPages) {
+        fetchPage(next, activeCategory, false);
+      }
+    }
+  });
+}, { rootMargin: '400px' });
+
+// Wait for DOM
+(function() {
+  var sentinel = document.getElementById('loadMoreSentinel');
+  if (sentinel) observer.observe(sentinel);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block subtitle %}Your gallery at a glance{% endblock %}
+{% block content %}
+
+<!-- Artwork Stats -->
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#eef2ff;color:#6366f1;">&#9733;</div>
+      <div class="stat-value">{{ total_artworks }}</div>
+      <div class="stat-label">Total Artworks</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#d1fae5;color:#10b981;">&#10003;</div>
+      <div class="stat-value">{{ available_artworks }}</div>
+      <div class="stat-label">Available</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fee2e2;color:#ef4444;">&#128065;</div>
+      <div class="stat-value">{{ total_views }}</div>
+      <div class="stat-label">Total Views</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fef3c7;color:#f59e0b;">&#9993;</div>
+      <div class="stat-value">{{ total_inquiries }}</div>
+      <div class="stat-label">Inquiries</div>
+    </div>
+  </div>
+</div>
+
+<!-- Revenue & Order Metrics -->
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card border-start border-warning border-4">
+      <div class="stat-icon" style="background:#fef3c7;color:#d97706;">&#128179;</div>
+      <div class="stat-value">&pound;{{ total_revenue|floatformat:0 }}</div>
+      <div class="stat-label">Total Revenue</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card border-start border-info border-4">
+      <div class="stat-icon" style="background:#e0f2fe;color:#0284c7;">&#128230;</div>
+      <div class="stat-value">{{ new_orders }}</div>
+      <div class="stat-label">New Orders</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card border-start border-primary border-4">
+      <div class="stat-icon" style="background:#dbeafe;color:#2563eb;">&#128666;</div>
+      <div class="stat-value">{{ pending_shipment }}</div>
+      <div class="stat-label">Pending Shipment</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card border-start border-success border-4">
+      <div class="stat-icon" style="background:#d1fae5;color:#059669;">&#9989;</div>
+      <div class="stat-value">{{ delivered_orders }}</div>
+      <div class="stat-label">Delivered</div>
+    </div>
+  </div>
+</div>
+
+<!-- Print vs Original -->
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#f3e8ff;color:#7c3aed;">&#128196;</div>
+      <div class="stat-value">{{ print_orders }}</div>
+      <div class="stat-label">Print Orders</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fff7ed;color:#c2410c;">&#127912;</div>
+      <div class="stat-value">{{ original_orders }}</div>
+      <div class="stat-label">Original Sales</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fce7f3;color:#db2777;">&#128200;</div>
+      <div class="stat-value">{{ total_categories }}</div>
+      <div class="stat-label">Categories Used</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#ecfdf5;color:#059669;">&#128227;</div>
+      <div class="stat-value">{{ sold_artworks }}</div>
+      <div class="stat-label">Sold</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="table-container">
+      <div class="table-header"><h6>Artworks by Category</h6></div>
+      <div style="padding:1rem;height:250px;">
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="table-container">
+      <div class="table-header"><h6>Status Breakdown</h6></div>
+      <div style="padding:1rem;height:250px;">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-2">
+  <div class="col-md-6">
+    <div class="table-container">
+      <div class="table-header"><h6>Recent Inquiries</h6></div>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for i in recent_inquiries %}
+            <tr>
+              <td>{{ i.name }}</td>
+              <td><span class="badge bg-{% if i.status == 'new' %}warning{% elif i.status == 'replied' %}success{% else %}secondary{% endif %}">{{ i.get_status_display }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="text-muted text-center py-3">No inquiries yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="table-container">
+      <div class="table-header">
+        <h6>Recent Orders</h6>
+        <a href="{% url 'dashboard:orders' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      <table class="table">
+        <thead><tr><th>#</th><th>Buyer</th><th>Amount</th><th>Items</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for o in recent_orders %}
+            <tr>
+              <td><a href="{% url 'dashboard:order_detail' o.pk %}">#{{ o.pk }}</a></td>
+              <td>{{ o.buyer_name }}</td>
+              <td>&pound;{{ o.amount }}</td>
+              <td>{{ o.items_count }}</td>
+              <td><span class="badge bg-{% if o.status == 'pending' %}warning{% elif o.status == 'delivered' %}success{% elif o.status == 'cancelled' %}danger{% elif o.status == 'shipped' %}info{% else %}secondary{% endif %}">{{ o.get_status_display }}</span></td>
+              <td>{{ o.created_at|date:"M d" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-muted text-center py-3">No orders yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var ctx1 = document.getElementById('categoryChart');
+  if (ctx1) {
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: [{% for c in category_labels %}'{{ c|escapejs }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+          label: 'Artworks',
+          data: [{% for c in category_counts %}{{ c }}{% if not forloop.last %},{% endif %}{% endfor %}],
+          backgroundColor: '#6366f1',
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+  var ctx2 = document.getElementById('statusChart');
+  if (ctx2) {
+    new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['Available', 'Sold', 'Reserved'],
+        datasets: [{
+          data: [{{ status_available }}, {{ status_sold }}, {{ status_reserved }}],
+          backgroundColor: ['#10b981', '#6b7280', '#f59e0b'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

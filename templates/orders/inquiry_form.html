@@ -1,0 +1,44 @@
+{% extends "luxe_base.html" %}
+{% block title %}Make an Inquiry – DukeVadis{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 pt-32 pb-16">
+  <div class="text-center mb-12" data-animate="fade-up">
+    <p class="text-luxury-gold uppercase tracking-[0.2em] text-xs mb-3">Get in Touch</p>
+    <h1 class="text-4xl md:text-5xl font-display text-white">Make an Inquiry</h1>
+    <div class="w-16 h-0.5 bg-luxury-gold mx-auto mt-6"></div>
+    {% if artwork %}
+      <p class="text-gray-400 mt-6 max-w-lg mx-auto">Regarding: <span class="text-white font-display text-xl">{{ artwork.title }}</span></p>
+    {% endif %}
+  </div>
+
+  <div class="max-w-lg mx-auto" data-animate="fade-up">
+    <form method="post" class="space-y-5">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="bg-red-900/30 border border-red-500/50 rounded-lg px-5 py-3 text-sm text-red-300">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+      <div>
+        <label class="block text-gray-400 text-xs uppercase tracking-wider mb-2">Name</label>
+        {{ form.name }}
+        {% if form.name.errors %}<p class="text-red-400 text-xs mt-1">{% for e in form.name.errors %}{{ e }}{% endfor %}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-gray-400 text-xs uppercase tracking-wider mb-2">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}<p class="text-red-400 text-xs mt-1">{% for e in form.email.errors %}{{ e }}{% endfor %}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-gray-400 text-xs uppercase tracking-wider mb-2">Message</label>
+        {{ form.message }}
+        {% if form.message.errors %}<p class="text-red-400 text-xs mt-1">{% for e in form.message.errors %}{{ e }}{% endfor %}</p>{% endif %}
+      </div>
+      <button type="submit" class="w-full px-8 py-3 bg-luxury-gold text-luxury-black font-medium uppercase tracking-[0.15em] text-sm hover:bg-luxury-gold-light transition-all duration-300 rounded">
+        Submit Inquiry
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

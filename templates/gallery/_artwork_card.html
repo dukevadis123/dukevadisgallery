@@ -1,0 +1,56 @@
+﻿<div class="artwork-card group relative overflow-hidden rounded-2xl bg-luxury-card block cursor-pointer" data-category="{{ artwork.category }}">
+  <a href="{% url 'gallery:detail' artwork.slug %}" class="block">
+    <div class="relative overflow-hidden">
+      <div class="aspect-[3/4]">
+        {% if artwork.thumbnail_url %}
+          <img src="{{ artwork.thumbnail_url }}" alt="{{ artwork.title }}" class="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:rotate-1" loading="lazy" decoding="async">
+        {% else %}
+          <div class="w-full h-full bg-luxury-card flex items-center justify-center">
+            <span class="text-gray-600 text-4xl">&#127912;</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+        <div class="absolute bottom-0 left-0 right-0 p-5 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+          <span class="inline-block text-luxury-gold text-xs uppercase tracking-[0.15em] mb-1">{{ artwork.get_category_display }}</span>
+          <h3 class="text-white font-display text-lg">{{ artwork.title }}</h3>
+          <p class="text-white/60 text-sm mt-1">&pound;{{ artwork.get_display_price }}</p>
+          {% with scarcity=artwork.get_scarcity_message %}
+            {% if scarcity and scarcity != "Sold Out" %}
+              <p class="text-amber-400 text-xs mt-2 font-medium flex items-center gap-1">
+                <i class="fas fa-clock"></i> {{ scarcity }}
+              </p>
+            {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+
+      <!-- Badges row - always visible -->
+      <div class="absolute top-3 left-3 right-3 flex flex-wrap gap-1.5">
+        {% if artwork.collector_favorite %}
+          <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-rose-500/80 text-white border border-rose-400/50 backdrop-blur-sm">
+            <i class="fas fa-heart mr-0.5"></i> Fav
+          </span>
+        {% endif %}
+        {% if artwork.museum_grade %}
+          <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-500/80 text-white border border-amber-400/50 backdrop-blur-sm">
+            <i class="fas fa-award mr-0.5"></i> Museum
+          </span>
+        {% endif %}
+        {% if artwork.limited_edition %}
+          <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-violet-500/80 text-white border border-violet-400/50 backdrop-blur-sm">
+            LE
+          </span>
+        {% endif %}
+      </div>
+
+      <!-- Original sold badge -->
+      {% if artwork.original_is_sold %}
+        <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-red-500/80 text-white border border-red-400/50 backdrop-blur-sm">
+          Sold
+        </span>
+      {% endif %}
+    </div>
+  </a>
+</div>

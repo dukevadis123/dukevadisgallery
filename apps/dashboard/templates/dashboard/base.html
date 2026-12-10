@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} | DukeVadis Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <h5>DukeVadis</h5>
+      <small>Artist Dashboard</small>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item">
+        <a href="{% url 'dashboard:home' %}" class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}">
+          <span class="icon">&#9632;</span> Overview
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{% url 'dashboard:artworks' %}" class="nav-link{% if request.resolver_match.url_name == 'artworks' %} active{% endif %}">
+          <span class="icon">&#9733;</span> Artworks
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{% url 'dashboard:upload' %}" class="nav-link{% if request.resolver_match.url_name == 'upload' %} active{% endif %}">
+          <span class="icon">&#43;</span> Upload
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{% url 'admin:gallery_collection_changelist' %}" class="nav-link{% if 'collection' in request.resolver_match.url_name %} active{% endif %}">
+          <span class="icon">&#9733;</span> Collections
+        </a>
+      </div>
+      <div class="nav-section">Activity</div>
+      <div class="nav-item">
+        <a href="{% url 'dashboard:inquiries' %}" class="nav-link{% if request.resolver_match.url_name == 'inquiries' %} active{% endif %}">
+          <span class="icon">&#9993;</span> Inquiries
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{% url 'dashboard:orders' %}" class="nav-link{% if 'order' in request.resolver_match.url_name %} active{% endif %}">
+          <span class="icon">&#128179;</span> Orders
+        </a>
+      </div>
+      <div class="nav-section">Site</div>
+      <div class="nav-item">
+        <a href="{% url 'gallery:list' %}" class="nav-link">
+          <span class="icon">&#8592;</span> View Site
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{% url 'accounts:logout' %}" class="nav-link">
+          <span class="icon">&#9888;</span> Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="page-title">
+        <h1>{% block heading %}Dashboard{% endblock %}</h1>
+        <p>{% block subtitle %}{% endblock %}</p>
+      </div>
+      <div>
+        <span class="text-muted" style="font-size:0.85rem;">{{ user.full_name|default:user.username }}</span>
+      </div>
+    </div>
+
+    <div class="content-body">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

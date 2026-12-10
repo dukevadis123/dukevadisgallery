@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Inquiries{% endblock %}
+{% block heading %}Inquiries{% endblock %}
+{% block subtitle %}Messages from visitors{% endblock %}
+{% block content %}
+<div class="table-container">
+  <table class="table">
+    <thead>
+      <tr><th>#</th><th>Name</th><th>Email</th><th>Artwork</th><th>Status</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      {% for i in inquiries %}
+        <tr>
+          <td>{{ i.pk }}</td>
+          <td>{{ i.name }}</td>
+          <td>{{ i.email }}</td>
+          <td>{{ i.artwork.title|default:"General" }}</td>
+          <td><span class="badge bg-{% if i.status == 'new' %}warning{% elif i.status == 'replied' %}success{% else %}secondary{% endif %}">{{ i.get_status_display }}</span></td>
+          <td>{{ i.created_at|date:"M d, Y" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">No inquiries yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

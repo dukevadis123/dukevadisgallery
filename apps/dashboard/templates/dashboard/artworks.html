@@ -1,0 +1,117 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block title %}Artworks{% endblock %}
+{% block heading %}Artworks{% endblock %}
+{% block subtitle %}Manage your gallery collection{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="filter-bar">
+    <select id="filterCategory" onchange="applyFilters()">
+      <option value="">All Categories</option>
+      {% for c in categories %}
+        <option value="{{ c.0 }}" {% if request.GET.category == c.0 %}selected{% endif %}>{{ c.1 }}</option>
+      {% endfor %}
+    </select>
+    <select id="filterStatus" onchange="applyFilters()">
+      <option value="">All Status</option>
+      <option value="available" {% if request.GET.status == 'available' %}selected{% endif %}>Available</option>
+      <option value="sold" {% if request.GET.status == 'sold' %}selected{% endif %}>Sold</option>
+      <option value="reserved" {% if request.GET.status == 'reserved' %}selected{% endif %}>Reserved</option>
+    </select>
+    <input type="text" id="filterQuery" placeholder="Search by title..." value="{{ request.GET.q }}" style="width:200px;">
+    <button class="btn btn-soft-primary" onclick="applyFilters()">Filter</button>
+    <button class="btn btn-soft" onclick="clearFilters()" style="background:#f3f4f6;">Clear</button>
+  </div>
+  <a href="{% url 'dashboard:upload' %}" class="btn btn-primary btn-sm">+ Upload New</a>
+</div>
+
+<div class="table-container">
+  <table class="table">
+    <thead>
+      <tr>
+        <th style="width:60px;">Image</th>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Original</th>
+        <th>Prints</th>
+        <th>Views</th>
+        <th>Status</th>
+        <th style="width:100px;">Featured</th>
+        <th style="width:120px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in artworks %}
+        <tr>
+          <td>
+            {% if a.thumbnail_url %}
+              <img src="{{ a.thumbnail_url }}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;" alt="">
+            {% else %}
+              <div style="width:48px;height:48px;border-radius:6px;background:#f3f4f6;"></div>
+            {% endif %}
+          </td>
+          <td><strong>{{ a.title }}</strong><br><small class="text-muted">{{ a.medium|default:"" }}</small></td>
+          <td><span class="badge bg-light text-dark">{{ a.get_category_display }}</span></td>
+          <td>{% if a.original_price %}&euro;{{ a.original_price }}{% else %}&euro;{{ a.price }}{% endif %}</td>
+          <td>{% if a.has_prints %}<span class="badge bg-info">Yes</span>{% else %}<span class="text-muted">&mdash;</span>{% endif %}</td>
+          <td>{{ a.views }}</td>
+          <td>
+            <span class="badge bg-{% if a.availability_status == 'available' %}success{% elif a.availability_status == 'sold' %}secondary{% else %}warning{% endif %}">
+              {{ a.get_availability_status_display }}
+            </span>
+          </td>
+          <td>
+            <label class="toggle-switch">
+              <input type="checkbox" {% if a.featured %}checked{% endif %} onchange="toggleFeatured({{ a.id }}, this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </td>
+          <td>
+            <a href="{% url 'dashboard:edit_artwork' a.id %}" class="btn-soft btn-soft-primary btn-sm" style="text-decoration:none;padding:0.25rem 0.5rem;font-size:0.75rem;">Edit</a>
+            <a href="{% url 'gallery:detail' a.slug %}" class="btn-soft btn-sm" style="text-decoration:none;padding:0.25rem 0.5rem;font-size:0.75rem;background:#f3f4f6;" target="_blank">View</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="text-center py-4 text-muted">No artworks yet. <a href="{% url 'dashboard:upload' %}">Upload your first artwork</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function applyFilters() {
+  var params = new URLSearchParams();
+  var cat = document.getElementById('filterCategory').value;
+  var st = document.getElementById('filterStatus').value;
+  var q = document.getElementById('filterQuery').value;
+  if (cat) params.set('category', cat);
+  if (st) params.set('status', st);
+  if (q) params.set('q', q);
+  window.location = '?' + params.toString();
+}
+
+function clearFilters() {
+  window.location = '?';
+}
+
+function toggleFeatured(id, checked) {
+  fetch('{% url "dashboard:artwork_toggle_featured" %}', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-CSRFToken': '{{ csrf_token }}'
+    },
+    body: 'id=' + id + '&featured=' + checked
+  }).then(r => r.json()).then(d => {
+    if (!d.success) alert('Error updating featured status');
+  }).catch(() => {});
+}
+
+document.getElementById('filterQuery').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') applyFilters();
+});
+</script>
+{% endblock %}

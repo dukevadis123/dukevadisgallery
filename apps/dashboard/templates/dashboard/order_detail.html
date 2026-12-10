@@ -1,0 +1,184 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Order #{{ order.pk }}{% endblock %}
+{% block heading %}Order #{{ order.pk }}{% endblock %}
+{% block subtitle %}{{ order.buyer_name }} &middot; {{ order.created_at|date:"F j, Y" }}{% endblock %}
+{% block content %}
+
+<div class="row g-4">
+  <!-- Left: Order Info -->
+  <div class="col-md-8">
+    <div class="table-container mb-4">
+      <div class="table-header d-flex justify-content-between align-items-center">
+        <h6>Order Items</h6>
+        <a href="{% url 'dashboard:order_invoice' order.pk %}" class="btn btn-sm btn-dark" target="_blank">&#128196; View Invoice</a>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Artwork</th>
+            <th>Type</th>
+            <th>Print Details</th>
+            <th>Frame</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for oi in order_items %}
+          <tr>
+            <td>{{ oi.artwork_title }}</td>
+            <td>{% if oi.print_option_label %}Print{% else %}Original{% endif %}</td>
+            <td>{{ oi.print_option_label|default:"—" }}</td>
+            <td>{{ oi.frame_label|default:"—" }}</td>
+            <td>{{ oi.quantity }}</td>
+            <td>&pound;{{ oi.artwork_price }}</td>
+            <td>&pound;{{ oi.subtotal }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="6" class="text-end"><strong>Subtotal</strong></td><td>&pound;{{ order.subtotal }}</td></tr>
+          <tr><td colspan="6" class="text-end">Shipping</td><td>&pound;{{ order.shipping_cost }}</td></tr>
+          <tr><td colspan="6" class="text-end">VAT (20%)</td><td>&pound;{{ order.tax_amount|floatformat:2 }}</td></tr>
+          <tr><td colspan="6" class="text-end"><strong class="text-success">Total</strong></td><td><strong>&pound;{{ order.amount }}</strong></td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Status Update Form -->
+    <div class="table-container mb-4">
+      <div class="table-header"><h6>Update Status</h6></div>
+      <div class="p-3">
+        <form method="post" action="{% url 'dashboard:order_detail' order.pk %}" class="row g-3 align-items-end">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_status">
+          <div class="col-md-4">
+            <label class="form-label small text-muted">New Status</label>
+            <select name="status" class="form-select">
+              {% for key, label in statuses %}
+              <option value="{{ key }}" {% if order.status == key %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small text-muted">Tracking Number</label>
+            <input type="text" name="tracking_number" class="form-control" value="{{ order.tracking_number }}" placeholder="e.g. RM123456789GB">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small text-muted">Tracking URL</label>
+            <input type="url" name="tracking_url" class="form-control" value="{{ order.tracking_url }}" placeholder="https://...">
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-dark w-100">Update</button>
+          </div>
+        </form>
+
+        <!-- Status timeline -->
+        <div class="mt-4 d-flex gap-2 align-items-center flex-wrap">
+          {% for key, label in statuses %}
+          <div class="d-flex align-items-center gap-1">
+            <span class="badge {% if order.status == key %}bg-dark{% else %}bg-light text-muted{% endif %} p-2" style="width:10px;height:10px;border-radius:50%;display:inline-block;"></span>
+            <small class="{% if order.status == key %}fw-bold{% else %}text-muted{% endif %}">{{ label }}</small>
+            {% if not forloop.last %}<span class="text-muted mx-1" style="font-size:10px;">&#8594;</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Tracking Info -->
+    <div class="table-container mb-4">
+      <div class="table-header"><h6>Tracking & Notes</h6></div>
+      <div class="p-3">
+        <form method="post" action="{% url 'dashboard:order_detail' order.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_tracking">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small text-muted">Tracking Number</label>
+              <input type="text" name="tracking_number" class="form-control" value="{{ order.tracking_number }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small text-muted">Tracking URL</label>
+              <input type="url" name="tracking_url" class="form-control" value="{{ order.tracking_url }}">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Internal Notes</label>
+            <textarea name="notes" class="form-control" rows="3">{{ order.notes }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Customer Info -->
+  <div class="col-md-4">
+    <div class="table-container mb-4">
+      <div class="table-header"><h6>Customer</h6></div>
+      <div class="p-3">
+        <p><strong>{{ order.buyer_name }}</strong></p>
+        <p class="small mb-1"><a href="mailto:{{ order.buyer_email }}" class="text-decoration-none">{{ order.buyer_email }}</a></p>
+        {% if order.user %}
+        <p class="small text-muted">Registered user</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="table-container mb-4">
+      <div class="table-header"><h6>Shipping Address</h6></div>
+      <div class="p-3">
+        {% if order.shipping_address %}
+        <p class="small mb-0">{{ order.shipping_address|linebreaksbr }}</p>
+        {% else %}
+        <p class="text-muted small mb-0">No shipping address on file.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="table-container mb-4">
+      <div class="table-header"><h6>Payment</h6></div>
+      <div class="p-3">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted small">Method</span>
+          <span class="badge bg-{% if order.payment_method == 'stripe' %}primary{% else %}info{% endif %}">{{ order.payment_method|title }}</span>
+        </div>
+        {% if order.stripe_payment_intent_id %}
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted small">Stripe ID</span>
+          <span class="small">{{ order.stripe_payment_intent_id|truncatechars:20 }}</span>
+        </div>
+        {% endif %}
+        {% if order.paypal_order_id %}
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted small">PayPal ID</span>
+          <span class="small">{{ order.paypal_order_id|truncatechars:20 }}</span>
+        </div>
+        {% endif %}
+        <div class="d-flex justify-content-between">
+          <span class="text-muted small">Date</span>
+          <span class="small">{{ order.created_at|date:"M d, Y H:i" }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% if order.tracking_number %}
+    <div class="table-container mb-4">
+      <div class="table-header"><h6>Tracking</h6></div>
+      <div class="p-3">
+        <p class="small mb-1"><strong>{{ order.tracking_number }}</strong></p>
+        {% if order.tracking_url %}
+        <a href="{{ order.tracking_url }}" class="btn btn-sm btn-outline-secondary" target="_blank">Track Package</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="mt-3">
+  <a href="{% url 'dashboard:orders' %}" class="btn btn-outline-secondary">&larr; Back to Orders</a>
+</div>
+{% endblock %}

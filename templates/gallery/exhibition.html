@@ -1,0 +1,131 @@
+{% extends "luxe_base.html" %}
+{% load static %}
+{% block title %}Virtual Exhibition – DukeVadis{% endblock %}
+{% block meta %}
+  <meta name="description" content="Experience the DukeVadis collection in an immersive virtual exhibition mode.">
+  <link rel="canonical" href="{{ meta.canonical }}">
+  <meta property="og:title" content="Virtual Exhibition – DukeVadis">
+  <meta property="og:description" content="Experience the DukeVadis collection in an immersive virtual exhibition mode.">
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-luxury-black">
+  <!-- Exhibition header -->
+  <div class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/80 to-transparent">
+    <a href="{% url 'gallery:list' %}" class="text-luxury-gold font-display text-xl hover:text-luxury-gold-light transition-colors">&larr; Exit Exhibition</a>
+    <div class="flex items-center gap-4">
+      <button id="musicToggle" class="text-gray-400 hover:text-luxury-gold text-xl transition-colors" onclick="toggleMusic()" title="Background music">&#9835;</button>
+      <button id="autoToggle" class="text-luxury-gold text-sm uppercase tracking-wider" onclick="toggleAutoPlay()">Auto</button>
+      <span id="progress" class="text-gray-500 text-sm">1 / {{ artworks|length }}</span>
+    </div>
+  </div>
+
+  <!-- Exhibition slides -->
+  <div id="exhibition" class="fixed inset-0 z-30">
+    {% for artwork in artworks %}
+      <div class="exhibition-slide {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}" style="background-image:url('{{ artwork.main_image.url }}')">
+        <div class="exhibition-overlay"></div>
+        <div class="exhibition-info">
+          <h2 class="text-3xl md:text-5xl font-display text-white mb-2">{{ artwork.title }}</h2>
+          <p class="text-luxury-gold text-sm uppercase tracking-widest mb-4">{{ artwork.get_category_display }} &middot; {{ artwork.year_created }}</p>
+          <p class="text-gray-400 text-sm max-w-lg">{{ artwork.medium|default:"" }}</p>
+          <a href="{% url 'gallery:detail' artwork.slug %}" class="inline-block mt-6 px-6 py-2 border border-luxury-gold text-luxury-gold text-sm uppercase tracking-wider hover:bg-luxury-gold hover:text-luxury-black transition-all rounded">View Details</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="flex items-center justify-center h-full text-gray-500 text-lg">No artworks available.</div>
+    {% endfor %}
+  </div>
+
+  <!-- Navigation arrows -->
+  <button class="fixed left-4 top-1/2 -translate-y-1/2 z-40 text-white/50 hover:text-luxury-gold text-4xl transition-colors" onclick="prevSlide()">&#8249;</button>
+  <button class="fixed right-4 top-1/2 -translate-y-1/2 z-40 text-white/50 hover:text-luxury-gold text-4xl transition-colors" onclick="nextSlide()">&#8250;</button>
+
+  <!-- Thumbnail strip -->
+  <div class="fixed bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-black/90 to-transparent px-6 py-6">
+    <div class="flex gap-3 overflow-x-auto justify-center pb-2" id="thumbStrip">
+      {% for artwork in artworks %}
+        <img src="{{ artwork.thumbnail_url }}" alt="{{ artwork.title }}" class="thumb-dot w-16 h-16 object-cover rounded-lg cursor-pointer border-2 border-transparent hover:border-luxury-gold transition-all {% if forloop.first %}border-luxury-gold{% endif %}" data-index="{{ forloop.counter0 }}" onclick="goToSlide({{ forloop.counter0 }})" loading="lazy">
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentSlide = 0;
+const totalSlides = {{ artworks|length }};
+let autoPlay = true;
+let autoTimer = null;
+let musicOn = false;
+let audioCtx = null;
+
+function showSlide(index) {
+  document.querySelectorAll('.exhibition-slide').forEach((el, i) => {
+    el.classList.toggle('active', i === index);
+  });
+  document.querySelectorAll('.thumb-dot').forEach((el, i) => {
+    el.classList.toggle('border-luxury-gold', i === index);
+  });
+  currentSlide = index;
+  document.getElementById('progress').textContent = (index + 1) + ' / ' + totalSlides;
+}
+
+function nextSlide() { showSlide((currentSlide + 1) % totalSlides); resetAuto(); }
+function prevSlide() { showSlide((currentSlide - 1 + totalSlides) % totalSlides); resetAuto(); }
+function goToSlide(i) { showSlide(i); resetAuto(); }
+
+function resetAuto() {
+  if (autoPlay) {
+    clearInterval(autoTimer);
+    autoTimer = setInterval(nextSlide, 6000);
+  }
+}
+
+function toggleAutoPlay() {
+  autoPlay = !autoPlay;
+  document.getElementById('autoToggle').textContent = autoPlay ? 'Auto' : 'Manual';
+  if (autoPlay) resetAuto();
+  else clearInterval(autoTimer);
+}
+
+function toggleMusic() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    playAmbient(audioCtx);
+  }
+  musicOn = !musicOn;
+  document.getElementById('musicToggle').style.color = musicOn ? '#d4a853' : '';
+}
+
+function playAmbient(ctx) {
+  const notes = [220, 165, 196, 261.6];
+  function playNote() {
+    if (!musicOn) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+    gain.gain.setValueAtTime(0.03, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 3);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 3);
+    setTimeout(playNote, 2000 + Math.random() * 3000);
+  }
+  playNote();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') nextSlide();
+  if (e.key === 'ArrowLeft') prevSlide();
+  if (e.key === 'Escape') window.location.href = '{% url "gallery:list" %}';
+  if (e.key === ' ') { e.preventDefault(); toggleAutoPlay(); }
+});
+
+// Start auto rotation
+if (totalSlides > 1) resetAuto();
+</script>
+{% endblock %}
