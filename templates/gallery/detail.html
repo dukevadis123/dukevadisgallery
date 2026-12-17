@@ -578,8 +578,8 @@ var fsZoom = 1;
 var fsPanX = 0, fsPanY = 0;
 var fsDragging = false;
 var fsDragStartX, fsDragStartY;
-var fsImgEl = null;
-var fsContainer = null;
+var fsImgEl = document.getElementById('fullscreenImage');
+var fsContainer = document.getElementById('fullscreenContainer');
 
 function openFullscreen() {
   var viewer = document.getElementById('fullscreenViewer');
@@ -612,20 +612,25 @@ function applyFsTransform() {
 }
 
 // Fullscreen mouse wheel zoom
-document.getElementById('fullscreenViewer').addEventListener('wheel', function(e) {
-  if (e.target.closest('.glass-strong')) return;
-  e.preventDefault();
-  zoomFullscreen(e.deltaY < 0 ? 1 : -1);
-});
+var fullscreenViewer = document.getElementById('fullscreenViewer');
+if (fullscreenViewer) {
+  fullscreenViewer.addEventListener('wheel', function(e) {
+    if (e.target.closest('.glass-strong')) return;
+    e.preventDefault();
+    zoomFullscreen(e.deltaY < 0 ? 1 : -1);
+  });
+}
 
 // Fullscreen drag to pan
-fsContainer.addEventListener('mousedown', function(e) {
-  fsDragging = true;
-  fsDragStartX = e.clientX - fsPanX;
-  fsDragStartY = e.clientY - fsPanY;
-  fsContainer.classList.add('cursor-grabbing');
-  fsContainer.classList.remove('cursor-grab');
-});
+if (fsContainer) {
+  fsContainer.addEventListener('mousedown', function(e) {
+    fsDragging = true;
+    fsDragStartX = e.clientX - fsPanX;
+    fsDragStartY = e.clientY - fsPanY;
+    fsContainer.classList.add('cursor-grabbing');
+    fsContainer.classList.remove('cursor-grab');
+  });
+}
 
 document.addEventListener('mousemove', function(e) {
   if (!fsDragging) return;
