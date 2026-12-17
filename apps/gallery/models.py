@@ -169,6 +169,8 @@ class Artwork(models.Model):
     def thumbnail_url(self):
         if not self.main_image:
             return ""
+        if "cloudinary" in self.main_image.storage.__class__.__module__.lower():
+            return self.main_image.url
         base, ext = os.path.splitext(self.main_image.url)
         return f"{base}_thumb.webp"
 
@@ -485,6 +487,8 @@ class ArtworkImage(models.Model):
     def thumbnail_url(self):
         if not self.image:
             return ""
+        if "cloudinary" in self.image.storage.__class__.__module__.lower():
+            return self.image.url
         base, ext = os.path.splitext(self.image.url)
         return f"{base}_thumb.webp"
 
