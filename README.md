@@ -40,3 +40,18 @@ your computer.
 
 Never commit `.env` files, production credentials, local databases, or uploaded
 media. Use `.env.example` as a reference for local configuration.
+
+## Cloudinary media storage
+
+Production media storage can use Cloudinary for persistent uploads:
+
+1. Create or open a Cloudinary product environment.
+2. Copy the API Environment Variable from the Cloudinary dashboard. It looks
+   like `cloudinary://API_KEY:API_SECRET@CLOUD_NAME`.
+3. In Railway, set `CLOUDINARY_URL` on the `dukevadisgallery` service to that
+   value. Set it as a sealed/secret variable and never commit or share it.
+4. Redeploy the service. Existing seed images will be uploaded to Cloudinary
+   automatically when the startup seeding command detects a missing image.
+
+Once `CLOUDINARY_URL` is present, Django uses Cloudinary instead of local
+filesystem storage for new uploads.
