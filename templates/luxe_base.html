@@ -773,6 +773,7 @@
       // Mobile Menu Toggle
       window.toggleMobileMenu = function() {
         const menu = document.getElementById('mobileMenu');
+        if (!menu) return;
         menu.classList.toggle('hidden');
         // Add smooth animation
         if (!menu.classList.contains('hidden')) {
