@@ -1,0 +1,91 @@
+import json
+from pathlib import Path
+
+from django.core.management.base import BaseCommand
+
+from apps.gallery.models import Artwork, Collection, Exhibition, HomeBanner
+
+
+class Command(BaseCommand):
+    help = "Restore the original Duke Vadis artwork catalog and gallery metadata."
+
+    def handle(self, *args, **options):
+        fixture_path = (
+            Path(__file__).resolve().parents[2] / "fixtures" / "original_gallery.json"
+        )
+        with fixture_path.open("r", encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+
+        artwork_fields = [
+            "title", "description", "category", "artwork_type",
+            "width", "height", "depth", "price", "is_for_sale", "medium",
+            "year_created", "featured", "availability_status", "views",
+            "edition_count", "has_prints", "limited_edition",
+            "original_available", "original_price", "original_status",
+            "signed_prints", "collector_favorite", "museum_grade",
+        ]
+
+        artwork_by_slug = {}
+        for item in fixture["artworks"]:
+            values = {field: item[field] for field in artwork_fields}
+            values["main_image"] = item["main_image"]
+            artwork, _ = Artwork.objects.update_or_create(
+                slug=item["slug"],
+                defaults=values,
+            )
+            artwork_by_slug[item["slug"]] = artwork
+
+        for item in fixture["collections"]:
+            values = {
+                field: item[field]
+                for field in ("title", "description", "featured", "order")
+            }
+            collection, _ = Collection.objects.update_or_create(
+                slug=item["slug"],
+                defaults=values,
+            )
+            collection.artworks.set(
+                [
+                    artwork_by_slug[slug]
+                    for slug in item["artwork_slugs"]
+                    if slug in artwork_by_slug
+                ]
+            )
+
+        for item in fixture["exhibitions"]:
+            fields = [
+                "title", "start_date", "end_date", "opening_ceremony",
+                "venue_name", "venue_address", "venue_city", "venue_country",
+                "venue_map_url", "is_active", "is_featured", "is_sold_out",
+                "ticket_price", "ticket_url", "organizer_name",
+                "organizer_contact", "meta_title", "meta_description",
+                "description",
+            ]
+            values = {field: item[field] for field in fields}
+            Exhibition.objects.update_or_create(
+                slug=item["slug"],
+                defaults=values,
+            )
+
+        HomeBanner.objects.all().delete()
+        for item in fixture["home_banners"]:
+            artwork = artwork_by_slug.get(item["artwork_slug"])
+            HomeBanner.objects.create(
+                title=item["title"],
+                eyebrow=item["eyebrow"] or "",
+                description=item["description"] or "",
+                artwork=artwork,
+                cta_label=item["cta_label"] or "Discover the artwork",
+                cta_url=item["cta_url"] or "",
+                sort_order=item["sort_order"],
+                is_active=item["is_active"],
+            )
+
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Restored {len(artwork_by_slug)} artworks, "
+                f"{len(fixture['collections'])} collections, "
+                f"{len(fixture['exhibitions'])} exhibitions, and "
+                f"{len(fixture['home_banners'])} homepage banners."
+            )
+        )
