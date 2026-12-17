@@ -787,6 +787,17 @@
         }
       };
 
+      // Retry transient Cloudinary image failures once with cache-busting.
+      document.querySelectorAll('img').forEach(function(image) {
+        image.addEventListener('error', function() {
+          if (!image.dataset.cloudinaryRetry && image.src.includes('res.cloudinary.com')) {
+            image.dataset.cloudinaryRetry = '1';
+            var separator = image.src.includes('?') ? '&' : '?';
+            image.src = image.src + separator + 'retry=' + Date.now();
+          }
+        });
+      });
+
       // GSAP Scroll Animations (Enhanced)
       if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
         gsap.registerPlugin(ScrollTrigger);
