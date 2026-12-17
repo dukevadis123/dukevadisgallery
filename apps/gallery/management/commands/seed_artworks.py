@@ -319,7 +319,19 @@ class Command(BaseCommand):
             image_url = artwork_data.pop("image_url")
 
             # Check if artwork with same title exists
-            if Artwork.objects.filter(title=artwork_data["title"]).exists():
+            existing = Artwork.objects.filter(title=artwork_data["title"]).first()
+            if existing:
+                if not existing.main_image or not existing.main_image.storage.exists(existing.main_image.name):
+                    image_content = download_image(image_url)
+                    if image_content:
+                        existing.main_image.save(
+                            f"{uuid.uuid4()}.jpg",
+                            image_content,
+                            save=True,
+                        )
+                        self.stdout.write(f"  Restored image: {existing.title}")
+                existing.featured = bool(options["featured"] or existing.featured)
+                existing.save(update_fields=["featured"])
                 self.stdout.write(f"  Skipping '{artwork_data['title']}' (already exists)")
                 continue
 
