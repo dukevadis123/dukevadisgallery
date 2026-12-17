@@ -435,6 +435,7 @@ function getCurrentFramePrice() {
 
 function updateFramePriceInfo() {
   var el = document.getElementById('framePriceInfo');
+  if (!el) return;
   var fp = getCurrentFramePrice();
   if (currentSelection.frame !== 'frameless' && fp > 0) {
     el.textContent = 'Frame add-on: \u00a3' + fp.toFixed(2);
@@ -485,6 +486,8 @@ function updatePricing() {
   var printOptionId = document.getElementById('printOptionIdInput');
   var frameOptionId = document.getElementById('frameOptionIdInput');
 
+  if (!priceEl) return;
+
   if (pp !== null) {
     var total = pp + fp;
     priceEl.textContent = '\u00a3' + total.toFixed(2);
@@ -493,7 +496,7 @@ function updatePricing() {
     var material = currentSelection.material;
     var finish = currentSelection.finish;
     var matchingOption = document.querySelector('.print-option-id[data-size="' + size + '"][data-material="' + material + '"][data-finish="' + finish + '"]');
-    if (matchingOption) {
+    if (matchingOption && printOptionId) {
       printOptionId.value = matchingOption.dataset.id;
     }
 
@@ -501,7 +504,7 @@ function updatePricing() {
     if (frameBtn) {
       var frameType = frameBtn.dataset.frame;
       var frameOpt = document.querySelector('.frame-option-id[data-frame="' + frameType + '"]');
-      frameOptionId.value = frameOpt ? frameOpt.dataset.id : '';
+      if (frameOptionId) frameOptionId.value = frameOpt ? frameOpt.dataset.id : '';
     }
   } else {
     priceEl.textContent = '\u00a3--';
