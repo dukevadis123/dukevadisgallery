@@ -1,4 +1,16 @@
 {
+  "artist_profile": {
+    "email": "dukevadisgalleries@gmail.com",
+    "full_name": "Duke Vadis",
+    "bio": "A visionary artist whose work transcends boundaries — blending classical technique with contemporary soul. Based in Milton Keynes, UK, DukeVadis creates immersive visual experiences that challenge perception and evoke emotion.",
+    "instagram_handle": "dukevadis",
+    "location": "31 Brent, Tinkers Bridge, Milton Keynes, MK6 3DL",
+    "phone": "+447474118747",
+    "profile_picture": "media/artists/dukevadisgalleries/profile",
+    "specialty": "Mixed Media Artist",
+    "website": "https://dukevadis.com",
+    "years_experience": 10
+  },
   "artworks": [
     {
       "title": "Cosmic Dreams",

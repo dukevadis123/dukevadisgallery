@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
 from apps.gallery.models import (
@@ -22,6 +23,27 @@ class Command(BaseCommand):
         )
         with fixture_path.open("r", encoding="utf-8") as fixture_file:
             fixture = json.load(fixture_file)
+
+        profile = fixture.get("artist_profile")
+        if profile:
+            User = get_user_model()
+            user, _ = User.objects.update_or_create(
+                email=profile["email"],
+                defaults={
+                    "full_name": profile["full_name"],
+                    "role": "admin",
+                    "is_staff": True,
+                    "is_active": True,
+                    "profile_picture": profile["profile_picture"],
+                    "bio": profile["bio"],
+                    "phone": profile["phone"],
+                    "website": profile["website"],
+                    "location": profile["location"],
+                    "instagram_handle": profile["instagram_handle"],
+                    "years_experience": profile["years_experience"],
+                    "specialty": profile["specialty"],
+                },
+            )
 
         artwork_fields = [
             "title", "description", "category", "artwork_type",
