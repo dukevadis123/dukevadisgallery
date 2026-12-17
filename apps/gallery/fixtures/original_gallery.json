@@ -1464,7 +1464,8 @@
         "the-modern-effect-3",
         "the-modern-effect-4",
         "galago-dancing"
-      ]
+      ],
+      "cover_image": "media/collections/galago-dancing-1/cover"
     },
     {
       "title": "Galago Dancing 3",
@@ -1525,7 +1526,8 @@
         "the-modern-effect-4",
         "galago-dancing",
         "galago-dancing-2"
-      ]
+      ],
+      "cover_image": "media/collections/galago-dancing-3/cover"
     },
     {
       "title": "Galago Dancing 4",
@@ -1586,7 +1588,8 @@
         "the-modern-effect-4",
         "galago-dancing",
         "galago-dancing-2"
-      ]
+      ],
+      "cover_image": "media/collections/galago-dancing-4/cover"
     },
     {
       "title": "Galago Dancing  5",
@@ -1647,7 +1650,8 @@
         "the-modern-effect-4",
         "galago-dancing",
         "galago-dancing-2"
-      ]
+      ],
+      "cover_image": "media/collections/galago-dancing-5/cover"
     },
     {
       "title": "Galago Dancing 6",
@@ -1708,7 +1712,8 @@
         "the-modern-effect-4",
         "galago-dancing",
         "galago-dancing-2"
-      ]
+      ],
+      "cover_image": "media/collections/galago-dancing-6/cover"
     },
     {
       "title": "Galago Dancing 2",
@@ -1769,7 +1774,8 @@
         "the-modern-effect-4",
         "galago-dancing",
         "galago-dancing-2"
-      ]
+      ],
+      "cover_image": "media/collections/galago-dancing-2/cover"
     }
   ],
   "exhibitions": [
@@ -1793,7 +1799,15 @@
       "organizer_contact": "dukevadisgalleries@gmail.com",
       "meta_title": "Abstract Horizons",
       "meta_description": "A captivating exploration of abstract art featuring works that push the boundaries of imagination and perception. This exhibition showcases the incredible diversity of abstract expression through various mediums and techniques.By DukeVadis",
-      "description": "<p>A captivating exploration of abstract art featuring works that push the boundaries of imagination and perception. This exhibition showcases the incredible diversity of abstract expression through various mediums and techniques.</p>"
+      "description": "<p>A captivating exploration of abstract art featuring works that push the boundaries of imagination and perception. This exhibition showcases the incredible diversity of abstract expression through various mediums and techniques.</p>",
+      "cover_image": "media/exhibitions/abstract-horizons/cover",
+      "gallery_images": [
+        {
+          "image": "media/exhibitions/abstract-horizons/gallery/4",
+          "caption": "",
+          "order": 0
+        }
+      ]
     },
     {
       "title": "Realism Reimagined",
@@ -1815,7 +1829,15 @@
       "organizer_contact": "dukevadisgalleries@gmail.com",
       "meta_title": "Realism Reimagined",
       "meta_description": "An exhibition celebrating the timeless beauty of realistic art in the modern era. Experience hyper-detailed paintings that capture the essence of contemporary life with extraordinary precision and emotional depth.",
-      "description": "<p>An exhibition celebrating the timeless beauty of realistic art in the modern era. Experience hyper-detailed paintings that capture the essence of contemporary life with extraordinary precision and emotional depth.</p>"
+      "description": "<p>An exhibition celebrating the timeless beauty of realistic art in the modern era. Experience hyper-detailed paintings that capture the essence of contemporary life with extraordinary precision and emotional depth.</p>",
+      "cover_image": "media/exhibitions/realism-reimagined/cover",
+      "gallery_images": [
+        {
+          "image": "media/exhibitions/realism-reimagined/gallery/3",
+          "caption": "",
+          "order": 0
+        }
+      ]
     },
     {
       "title": "Digital Dreams",
@@ -1837,7 +1859,15 @@
       "organizer_contact": "dukevadisgalleries@gmail.com",
       "meta_title": "Digital Dreams",
       "meta_description": "Step into the future of art with this cutting-edge exhibition featuring AI-generated and digital artworks. Explore how technology and creativity merge to produce stunning visual experiences.",
-      "description": "<p>Step into the future of art with this cutting-edge exhibition featuring AI-generated and digital artworks. Explore how technology and creativity merge to produce stunning visual experiences.</p>"
+      "description": "<p>Step into the future of art with this cutting-edge exhibition featuring AI-generated and digital artworks. Explore how technology and creativity merge to produce stunning visual experiences.</p>",
+      "cover_image": "media/exhibitions/digital-dreams/cover",
+      "gallery_images": [
+        {
+          "image": "media/exhibitions/digital-dreams/gallery/5",
+          "caption": "Digital Dreams",
+          "order": 0
+        }
+      ]
     },
     {
       "title": "My Sweet Dreams",
@@ -1859,7 +1889,15 @@
       "organizer_contact": "dukevadisgalleries@gmail.com",
       "meta_title": "THE SLEEPING BEAUTY",
       "meta_description": "Sweet Dreams is an impressionist exploration of peace, tenderness, and the quiet beauty hidden within the world of dreams. The collection was inspired by moments of deep reflection on how sleep transforms the human presence into something soft, pure, and emotionally captivating.\r\n\r\nThrough delicate brushstrokes, glowing tones, and atmospheric textures, the artist captures the fragile boundary between reality and dreams — a place where emotions rest, memories drift, and beauty speaks without words. Each painting in the series carries a sense of calm intimacy, inviting viewers to pause and enter a world untouched by noise or struggle.\r\n\r\nThe works celebrate the serenity of rest and the silent poetry of the sleeping figure, revealing expressions of innocence, warmth, and emotional vulnerability. Rather than simply portraying sleep, Sweet Dreams becomes a visual meditation on comfort, imagination, and the hidden stories that live within the subconscious mind.\r\n\r\nThis collection invites the audience to reconnect with gentleness and stillness, reminding us that even in silence, beauty can speak profound",
-      "description": "<p><em>Sweet Dreams</em> is an impressionist exploration of peace, tenderness, and the quiet beauty hidden within the world of dreams. The collection was inspired by moments of deep reflection on how sleep transforms the human presence into something soft, pure, and emotionally captivating.</p>\r\n\r\n<p>Through delicate brushstrokes, glowing tones, and atmospheric textures, the artist captures the fragile boundary between reality and dreams &mdash; a place where emotions rest, memories drift, and beauty speaks without words. Each painting in the series carries a sense of calm intimacy, inviting viewers to pause and enter a world untouched by noise or struggle.</p>\r\n\r\n<p>The works celebrate the serenity of rest and the silent poetry of the sleeping figure, revealing expressions of innocence, warmth, and emotional vulnerability. Rather than simply portraying sleep, <em>Sweet Dreams</em> becomes a visual meditation on comfort, imagination, and the hidden stories that live within the subconscious mind.</p>\r\n\r\n<p>This collection invites the audience to reconnect with gentleness and stillness, reminding us that even in silence, beauty can speak profoun</p>"
+      "description": "<p><em>Sweet Dreams</em> is an impressionist exploration of peace, tenderness, and the quiet beauty hidden within the world of dreams. The collection was inspired by moments of deep reflection on how sleep transforms the human presence into something soft, pure, and emotionally captivating.</p>\r\n\r\n<p>Through delicate brushstrokes, glowing tones, and atmospheric textures, the artist captures the fragile boundary between reality and dreams &mdash; a place where emotions rest, memories drift, and beauty speaks without words. Each painting in the series carries a sense of calm intimacy, inviting viewers to pause and enter a world untouched by noise or struggle.</p>\r\n\r\n<p>The works celebrate the serenity of rest and the silent poetry of the sleeping figure, revealing expressions of innocence, warmth, and emotional vulnerability. Rather than simply portraying sleep, <em>Sweet Dreams</em> becomes a visual meditation on comfort, imagination, and the hidden stories that live within the subconscious mind.</p>\r\n\r\n<p>This collection invites the audience to reconnect with gentleness and stillness, reminding us that even in silence, beauty can speak profoun</p>",
+      "cover_image": "media/exhibitions/my-sweet-dreams/cover",
+      "gallery_images": [
+        {
+          "image": "media/exhibitions/my-sweet-dreams/gallery/1",
+          "caption": "THE SLEEPING BEAUTY",
+          "order": 0
+        }
+      ]
     },
     {
       "title": "The  indefatigable Eagle Spectrum",
@@ -1881,7 +1919,15 @@
       "organizer_contact": "dukevadisgalleries@gmail.com",
       "meta_title": "",
       "meta_description": "The Indefatigable Eagle Spectrum is a powerful and symbolic painting series that celebrates strength, endurance, vision, and the unbreakable spirit of resilience. Inspired by the majestic nature of the eagle — a creature known for rising above storms rather than fleeing from them — this collection reflects the journey of determination through life’s many challenges and transformations.\r\n\r\nThrough a vibrant spectrum of colors, expressive movement, and layered textures, the artist presents the eagle not only as a bird of power, but as a universal symbol of freedom, courage, leadership, and spiritual elevation. Each painting captures different emotional energies and stages of flight — moments of struggle, triumph, solitude, focus, and renewal.\r\n\r\nThe word Spectrum represents the diversity of human experience and emotion, portrayed through shifting tones, abstract forms, and dramatic compositions. The eagle becomes a metaphor for the human soul: tireless, visionary, and forever reaching beyond limitations.\r\n\r\nIn this exhibition, the artist invites viewers to reflect on their own inner strength and the capacity to rise repeatedly despite adversity. The Indefatigable Eagle Spectrum is more than a visual experience; it is a statement of perseverance, ambition, and the enduring power of the spirit.\r\n\r\nThe collection is presented for exhibition and acquisition, offering collectors an opportunity to own works that embody both emotional depth and timeless symbolic energy.",
-      "description": "<p><em>The Indefatigable Eagle Spectrum</em> is a powerful and symbolic painting series that celebrates strength, endurance, vision, and the unbreakable spirit of resilience. Inspired by the majestic nature of the eagle &mdash; a creature known for rising above storms rather than fleeing from them &mdash; this collection reflects the journey of determination through life&rsquo;s many challenges and transformations.</p>\r\n\r\n<p>Through a vibrant spectrum of colors, expressive movement, and layered textures, the artist presents the eagle not only as a bird of power, but as a universal symbol of freedom, courage, leadership, and spiritual elevation. Each painting captures different emotional energies and stages of flight &mdash; moments of struggle, triumph, solitude, focus, and renewal.</p>\r\n\r\n<p>The word <em>Spectrum</em> represents the diversity of human experience and emotion, portrayed through shifting tones, abstract forms, and dramatic compositions. The eagle becomes a metaphor for the human soul: tireless, visionary, and forever reaching beyond limitations.</p>\r\n\r\n<p>In this exhibition, the artist invites viewers to reflect on their own inner strength and the capacity to rise repeatedly despite adversity. <em>The Indefatigable Eagle Spectrum</em> is more than a visual experience; it is a statement of perseverance, ambition, and the enduring power of the spirit.</p>\r\n\r\n<p>The collection is presented for exhibition and acquisition, offering collectors an opportunity to own works that embody both emotional depth and timeless symbolic energy.</p>"
+      "description": "<p><em>The Indefatigable Eagle Spectrum</em> is a powerful and symbolic painting series that celebrates strength, endurance, vision, and the unbreakable spirit of resilience. Inspired by the majestic nature of the eagle &mdash; a creature known for rising above storms rather than fleeing from them &mdash; this collection reflects the journey of determination through life&rsquo;s many challenges and transformations.</p>\r\n\r\n<p>Through a vibrant spectrum of colors, expressive movement, and layered textures, the artist presents the eagle not only as a bird of power, but as a universal symbol of freedom, courage, leadership, and spiritual elevation. Each painting captures different emotional energies and stages of flight &mdash; moments of struggle, triumph, solitude, focus, and renewal.</p>\r\n\r\n<p>The word <em>Spectrum</em> represents the diversity of human experience and emotion, portrayed through shifting tones, abstract forms, and dramatic compositions. The eagle becomes a metaphor for the human soul: tireless, visionary, and forever reaching beyond limitations.</p>\r\n\r\n<p>In this exhibition, the artist invites viewers to reflect on their own inner strength and the capacity to rise repeatedly despite adversity. <em>The Indefatigable Eagle Spectrum</em> is more than a visual experience; it is a statement of perseverance, ambition, and the enduring power of the spirit.</p>\r\n\r\n<p>The collection is presented for exhibition and acquisition, offering collectors an opportunity to own works that embody both emotional depth and timeless symbolic energy.</p>",
+      "cover_image": "media/exhibitions/the-indefatigable-eagle-spectrum/cover",
+      "gallery_images": [
+        {
+          "image": "media/exhibitions/the-indefatigable-eagle-spectrum/gallery/2",
+          "caption": "",
+          "order": 0
+        }
+      ]
     }
   ],
   "home_banners": [
@@ -2044,6 +2090,188 @@
       "sort_order": 15,
       "is_active": 1,
       "artwork_slug": "the-indefatigable-eagle-spectrum-1"
+    }
+  ],
+  "additional_images": [
+    {
+      "artwork_slug": "marooxad",
+      "image": "media/artworks/marooxad/additional/1",
+      "caption": "",
+      "order": 10
+    },
+    {
+      "artwork_slug": "the-dreaming-lady",
+      "image": "media/artworks/the-dreaming-lady/additional/2",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-dreaming-lady-2",
+      "image": "media/artworks/the-dreaming-lady-2/additional/3",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-dreaming-lady-3",
+      "image": "media/artworks/the-dreaming-lady-3/additional/4",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-dreaming-lady-4",
+      "image": "media/artworks/the-dreaming-lady-4/additional/5",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-sleeping-beauty",
+      "image": "media/artworks/the-sleeping-beauty/additional/6",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-sleeping-beauty-2",
+      "image": "media/artworks/the-sleeping-beauty-2/additional/7",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-sleeping-beauty-3",
+      "image": "media/artworks/the-sleeping-beauty-3/additional/8",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-sleeping-beauty-4",
+      "image": "media/artworks/the-sleeping-beauty-4/additional/9",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-sleeping-beauty-5",
+      "image": "media/artworks/the-sleeping-beauty-5/additional/10",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-indefatigable-eagle-spectrum",
+      "image": "media/artworks/the-indefatigable-eagle-spectrum/additional/11",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-indefatigable-eagle-spectrum-1",
+      "image": "media/artworks/the-indefatigable-eagle-spectrum-1/additional/12",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-indefatigable-eagle-spectrum-2",
+      "image": "media/artworks/the-indefatigable-eagle-spectrum-2/additional/13",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-indefatigable-eagle-spectrum-3",
+      "image": "media/artworks/the-indefatigable-eagle-spectrum-3/additional/14",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-queen-the-elephant",
+      "image": "media/artworks/the-queen-the-elephant/additional/15",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-queen-the-elephant-1",
+      "image": "media/artworks/the-queen-the-elephant-1/additional/16",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-queen-the-elephant-2",
+      "image": "media/artworks/the-queen-the-elephant-2/additional/17",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-queen-the-elephant-3",
+      "image": "media/artworks/the-queen-the-elephant-3/additional/18",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-queen-the-elephant-4",
+      "image": "media/artworks/the-queen-the-elephant-4/additional/19",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-queen-the-elephant-5",
+      "image": "media/artworks/the-queen-the-elephant-5/additional/20",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-queen-the-elephant-6",
+      "image": "media/artworks/the-queen-the-elephant-6/additional/21",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-queen-the-elephant-7",
+      "image": "media/artworks/the-queen-the-elephant-7/additional/22",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-queen-the-elephant-8",
+      "image": "media/artworks/the-queen-the-elephant-8/additional/23",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-three-ladies-of-the-gentleman",
+      "image": "media/artworks/the-three-ladies-of-the-gentleman/additional/24",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-struggle-unabated",
+      "image": "media/artworks/the-struggle-unabated/additional/25",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-modern-effect",
+      "image": "media/artworks/the-modern-effect/additional/26",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-modern-effect1",
+      "image": "media/artworks/the-modern-effect1/additional/27",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-modern-effect-3",
+      "image": "media/artworks/the-modern-effect-3/additional/28",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "the-modern-effect-4",
+      "image": "media/artworks/the-modern-effect-4/additional/29",
+      "caption": "",
+      "order": 0
+    },
+    {
+      "artwork_slug": "galago-dancing-2",
+      "image": "media/artworks/galago-dancing-2/additional/30",
+      "caption": "",
+      "order": 0
     }
   ]
 }

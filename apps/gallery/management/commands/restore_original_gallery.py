@@ -3,7 +3,14 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand
 
-from apps.gallery.models import Artwork, Collection, Exhibition, HomeBanner
+from apps.gallery.models import (
+    Artwork,
+    ArtworkImage,
+    Collection,
+    Exhibition,
+    ExhibitionGallery,
+    HomeBanner,
+)
 
 
 class Command(BaseCommand):
@@ -40,6 +47,8 @@ class Command(BaseCommand):
                 field: item[field]
                 for field in ("title", "description", "featured", "order")
             }
+            if item.get("cover_image"):
+                values["cover_image"] = item["cover_image"]
             collection, _ = Collection.objects.update_or_create(
                 slug=item["slug"],
                 defaults=values,
@@ -62,9 +71,32 @@ class Command(BaseCommand):
                 "description",
             ]
             values = {field: item[field] for field in fields}
-            Exhibition.objects.update_or_create(
+            if item.get("cover_image"):
+                values["cover_image"] = item["cover_image"]
+            exhibition, _ = Exhibition.objects.update_or_create(
                 slug=item["slug"],
                 defaults=values,
+            )
+            ExhibitionGallery.objects.filter(exhibition=exhibition).delete()
+            for gallery_item in item.get("gallery_images", []):
+                ExhibitionGallery.objects.create(
+                    exhibition=exhibition,
+                    image=gallery_item["image"],
+                    caption=gallery_item["caption"],
+                    order=gallery_item["order"],
+                )
+
+        for item in fixture.get("additional_images", []):
+            artwork = artwork_by_slug.get(item["artwork_slug"])
+            if not artwork:
+                continue
+            ArtworkImage.objects.update_or_create(
+                artwork=artwork,
+                order=item["order"],
+                defaults={
+                    "image": item["image"],
+                    "caption": item["caption"],
+                },
             )
 
         HomeBanner.objects.all().delete()
