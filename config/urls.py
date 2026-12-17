@@ -4,6 +4,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import TemplateView
+from django.http import HttpResponse
 
 from apps.gallery import views as gallery_views
 from config.sitemaps import StaticViewSitemap, ArtworkSitemap
@@ -13,7 +14,11 @@ sitemaps = {
     "artworks": ArtworkSitemap,
 }
 
+def healthcheck(request):
+    return HttpResponse("ok")
+
 urlpatterns = [
+    path("healthz", healthcheck),
     path("", gallery_views.HomePageView.as_view(), name="home"),
     path("profile/", gallery_views.ArtistProfileView.as_view(), name="profile"),
     path("contact/", gallery_views.ContactView.as_view(), name="contact"),

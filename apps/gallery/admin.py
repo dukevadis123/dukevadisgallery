@@ -3,7 +3,7 @@ from django.utils.html import format_html
 
 from .models import (
     Artwork, ArtworkImage, ArtistAward, ArtisticPhilosophy, ArtistTimeline,
-    Collection, Exhibition, ExhibitionArtwork, ExhibitionGallery,
+    Collection, Exhibition, ExhibitionArtwork, ExhibitionGallery, HomeBanner,
     ExhibitionHistory, FrameOption, PressMention, PrintOption, Publication, StudioPhoto,
 )
 
@@ -156,6 +156,35 @@ class ArtworkAdmin(admin.ModelAdmin):
                 count += 1
         self.message_user(request, f"{count} certificate(s) generated.")
     generate_certificate.short_description = "Generate certificates for selected artworks"
+
+
+@admin.register(HomeBanner)
+class HomeBannerAdmin(admin.ModelAdmin):
+    list_display = ["title", "artwork", "sort_order", "is_active", "image_preview"]
+    list_editable = ["sort_order", "is_active"]
+    list_filter = ["is_active"]
+    search_fields = ["title", "eyebrow", "description", "artwork__title"]
+    autocomplete_fields = ["artwork"]
+    readonly_fields = ["image_preview", "created_at", "updated_at"]
+    fieldsets = [
+        ("Banner content", {
+            "fields": ["title", "eyebrow", "description", "image", "artwork", "image_preview"],
+        }),
+        ("Call to action", {"fields": ["cta_label", "cta_url"]}),
+        ("Display", {"fields": ["sort_order", "is_active"]}),
+        ("Timestamps", {"fields": ["created_at", "updated_at"]}),
+    ]
+
+    def image_preview(self, obj):
+        image_url = obj.get_image_url() if obj.pk else ""
+        if image_url:
+            return format_html(
+                '<img src="{}" style="max-height:120px;max-width:240px;object-fit:cover;border-radius:8px" />',
+                image_url,
+            )
+        return "No image selected"
+
+    image_preview.short_description = "Preview"
 
 
 @admin.register(Collection)

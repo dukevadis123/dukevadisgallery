@@ -3,6 +3,7 @@ from io import BytesIO
 
 from django_ckeditor_5.fields import CKEditor5Field
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db import models
 from django.urls import reverse
@@ -621,3 +622,56 @@ class ExhibitionGallery(models.Model):
 
     def __str__(self):
         return f"{self.exhibition.title} - Image #{self.order}"
+
+
+class HomeBanner(models.Model):
+    title = models.CharField(max_length=140)
+    eyebrow = models.CharField(max_length=80, blank=True)
+    description = models.TextField(blank=True)
+    image = models.ImageField(
+        upload_to="banners/",
+        blank=True,
+        help_text="Use a wide image; 16:9 works best in the homepage carousel.",
+    )
+    artwork = models.ForeignKey(
+        Artwork,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="homepage_banners",
+    )
+    cta_label = models.CharField(max_length=40, default="Discover the artwork")
+    cta_url = models.URLField(blank=True)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["sort_order", "pk"]
+        verbose_name = "Homepage banner"
+        verbose_name_plural = "Homepage banners"
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        if not self.image and not self.artwork_id:
+            raise ValidationError({
+                "image": "Upload a banner image or select an artwork.",
+                "artwork": "Select an artwork or upload a banner image.",
+            })
+
+    def get_image_url(self):
+        if self.image:
+            return self.image.url
+        if self.artwork_id and self.artwork.main_image:
+            return self.artwork.main_image.url
+        return ""
+
+    def get_cta_url(self):
+        if self.cta_url:
+            return self.cta_url
+        if self.artwork_id:
+            return self.artwork.get_absolute_url()
+        return reverse("gallery:list")

@@ -26,6 +26,7 @@ from .models import (
     Favorite,
     FrameChoices,
     FrameOption,
+    HomeBanner,
     PressMention,
     PrintFinishChoices,
     PrintMaterialChoices,
@@ -43,6 +44,11 @@ class HomePageView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["home_banners"] = (
+            HomeBanner.objects.filter(is_active=True)
+            .select_related("artwork")
+            .order_by("sort_order", "pk")[:16]
+        )
         context["featured_artworks"] = Artwork.objects.filter(featured=True)[:8]
         context["new_arrivals"] = Artwork.objects.filter(
             availability_status__in=["available", "reserved"]

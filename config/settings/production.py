@@ -5,7 +5,13 @@ from django.core.exceptions import ImproperlyConfigured
 DEBUG = False
 
 SECRET_KEY = config("DJANGO_SECRET_KEY")
-ALLOWED_HOSTS = config("DJANGO_ALLOWED_HOSTS", cast=Csv())
+ALLOWED_HOSTS = config("DJANGO_ALLOWED_HOSTS", default="", cast=Csv())
+if not ALLOWED_HOSTS:
+    railway_domain = config("RAILWAY_PUBLIC_DOMAIN", default="")
+    if railway_domain:
+        ALLOWED_HOSTS = [railway_domain]
+    else:
+        raise ImproperlyConfigured("Set DJANGO_ALLOWED_HOSTS or RAILWAY_PUBLIC_DOMAIN.")
 
 DATABASE_URL = config("DATABASE_URL")
 DATABASES = {

@@ -515,8 +515,10 @@
   
   <div id="page-transition"></div>
   
+  {% block hero %}{% endblock %}
+
   <!-- Modern Glass Navigation -->
-  <nav class="fixed top-0 w-full z-50 transition-all duration-500" id="navbar">
+  <nav class="relative w-full z-50 transition-all duration-500" id="navbar">
     <div class="glass mx-4 mt-4 rounded-2xl px-6 py-4">
       <div class="max-w-7xl mx-auto flex items-center justify-between">
         <!-- Sparkling Logo -->
@@ -594,8 +596,6 @@
       </div>
     </div>
   </nav>
-
-  {% block hero %}{% endblock %}
 
   <main>
     {% if messages %}
