@@ -118,12 +118,17 @@
             <!-- Stripe -->
             <div class="payment-option p-4 rounded-xl border border-white/10 cursor-pointer hover:border-luxury-gold/30 transition-all has-[:checked]:border-luxury-gold has-[:checked]:bg-luxury-gold/5" onclick="selectPayment('stripe')">
               <label class="flex items-center gap-4 cursor-pointer">
-                <input type="radio" name="payment_method" value="stripe" class="accent-luxury-gold" checked>
+                <input type="radio" name="payment_method" value="stripe" class="accent-luxury-gold" {% if stripe_enabled %}checked{% else %}disabled{% endif %}>
                 <div class="flex items-center gap-3 flex-1">
                   <i class="fab fa-stripe text-2xl text-[#635bff]"></i>
                   <div>
                     <p class="text-white text-sm font-medium">Pay with Stripe</p>
                     <p class="text-white/40 text-xs">Credit / debit card</p>
+                    {% if not stripe_enabled %}
+                    <p class="text-amber-400 text-xs mt-1">Unavailable until Stripe is configured</p>
+                    {% elif stripe_mode == "test" %}
+                    <p class="text-amber-400 text-xs mt-1">Test mode</p>
+                    {% endif %}
                   </div>
                 </div>
               </label>
@@ -147,7 +152,7 @@
         </div>
 
         <!-- Pay Button (Stripe) -->
-        <button id="stripePayBtn" onclick="payWithStripe()" class="btn-magnetic w-full py-5 rounded-2xl text-base font-medium uppercase tracking-[0.15em] text-luxury-black flex items-center justify-center gap-3">
+        <button id="stripePayBtn" onclick="payWithStripe()" {% if not stripe_enabled %}disabled{% endif %} class="btn-magnetic w-full py-5 rounded-2xl text-base font-medium uppercase tracking-[0.15em] text-luxury-black flex items-center justify-center gap-3{% if not stripe_enabled %} opacity-50 cursor-not-allowed{% endif %}">
           <i class="fas fa-lock"></i>
           <span>Pay &pound;{{ cart.total_amount|floatformat:2 }}</span>
         </button>
@@ -280,6 +285,10 @@ document.querySelectorAll('input[name="checkout_shipping"]').forEach(function(r)
 
 // Stripe
 function payWithStripe() {
+  {% if not stripe_enabled %}
+  alert('Stripe is not configured yet. Please use another payment method or contact the gallery.');
+  return;
+  {% endif %}
   document.getElementById('stripeShippingInput').value = getSelectedShipping();
   document.getElementById('stripeForm').submit();
 }

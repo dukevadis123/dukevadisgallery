@@ -1,4 +1,5 @@
 import json
+import stripe
 
 from django.conf import settings
 from django.contrib import messages
@@ -198,6 +199,8 @@ class CartCheckoutView(View):
             "shipping_rates": shipping_rates,
             "stripe_publishable_key": settings.STRIPE_PUBLISHABLE_KEY,
             "paypal_client_id": settings.PAYPAL_CLIENT_ID,
+            "stripe_enabled": bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_PUBLISHABLE_KEY),
+            "stripe_mode": getattr(settings, "STRIPE_MODE", "test"),
         })
 
 
@@ -205,6 +208,9 @@ class CartCheckoutView(View):
 
 class StripeCheckoutView(View):
     def post(self, request):
+        if not settings.STRIPE_SECRET_KEY or not settings.STRIPE_PUBLISHABLE_KEY:
+            messages.error(request, "Stripe is not configured. Please contact the gallery.")
+            return redirect("orders:checkout")
         cart = get_or_create_cart(request)
         if cart.items.count() == 0:
             messages.error(request, "Your cart is empty")
@@ -218,8 +224,15 @@ class StripeCheckoutView(View):
                 cart.save()
             except (ShippingRate.DoesNotExist, ValueError):
                 pass
+        else:
+            cart.shipping_rate = None
+            cart.save(update_fields=["shipping_rate"])
 
-        session = create_checkout_session(cart, request)
+        try:
+            session = create_checkout_session(cart, request)
+        except (stripe.error.StripeError, ValueError) as exc:
+            messages.error(request, f"Stripe could not start checkout: {exc}")
+            return redirect("orders:checkout")
         return redirect(session.url, status=303)
 
 
@@ -237,7 +250,7 @@ class StripeSuccessView(View):
 
         try:
             session = stripe.checkout.Session.retrieve(session_id)
-        except Exception:
+        except (stripe.error.StripeError, ValueError):
             messages.error(request, "Could not verify payment session")
             return redirect("gallery:list")
 
@@ -268,13 +281,15 @@ class StripeSuccessView(View):
 
         if request.user.is_authenticated:
             order.user = request.user
-            order.save()
+            order.save(update_fields=["user"])
 
-        self._create_order_items(order, cart)
-        cart.clear()
+        if created:
+            self._create_order_items(order, cart)
+            cart.clear()
 
         # Auto-generate certificates of authenticity for original artworks
-        self._generate_certificates(order)
+        if created:
+            self._generate_certificates(order)
 
         return render(request, self.template_name, {"order": order})
 
@@ -304,7 +319,7 @@ class StripeSuccessView(View):
                 po.stock_quantity = max(po.stock_quantity - item.quantity, 0)
                 po.save()
             else:
-                item.artwork.availability_status = "reserved"
+                item.artwork.availability_status = "sold"
                 item.artwork.save()
 
 
@@ -329,7 +344,61 @@ class StripeWebhookView(View):
         if event["type"] == "checkout.session.completed":
             session = event["data"]["object"]
             intent_id = session.get("payment_intent")
-            Order.objects.filter(stripe_payment_intent_id=intent_id).update(status="confirmed")
+            if session.get("payment_status") != "paid":
+                return JsonResponse({"status": "received"}, status=200)
+
+            order = Order.objects.filter(stripe_payment_intent_id=intent_id).first()
+            if order:
+                order.status = "confirmed"
+                order.save(update_fields=["status"])
+            else:
+                cart_id = (session.get("metadata") or {}).get("cart_id")
+                cart = Cart.objects.filter(pk=cart_id).first() if cart_id else None
+                if cart and cart.items.exists():
+                    customer = session.get("customer_details") or {}
+                    shipping = session.get("shipping_details") or {}
+                    address = shipping.get("address") or {}
+                    address_parts = [
+                        address.get("line1"),
+                        address.get("line2"),
+                        address.get("city"),
+                        address.get("postal_code"),
+                        address.get("country"),
+                    ]
+                    order = Order.objects.create(
+                        user=cart.user,
+                        amount=cart.total_amount,
+                        subtotal=cart.subtotal,
+                        shipping_cost=cart.shipping_cost,
+                        tax_amount=cart.tax_amount,
+                        payment_method="stripe",
+                        buyer_name=customer.get("name") or "Stripe Buyer",
+                        buyer_email=customer.get("email") or "",
+                        shipping_address=", ".join(filter(None, address_parts)),
+                        status="confirmed",
+                        stripe_payment_intent_id=intent_id or "",
+                    )
+                    for item in cart.items.select_related("artwork", "print_option", "frame_option"):
+                        OrderItem.objects.create(
+                            order=order,
+                            artwork=item.artwork,
+                            print_option_label=item.get_print_label() if item.print_option else "",
+                            frame_label=item.get_frame_label() if item.frame_option else "",
+                            artwork_title=item.artwork.title,
+                            artwork_price=item.unit_price,
+                            quantity=item.quantity,
+                            subtotal=item.subtotal,
+                        )
+                        if item.print_option:
+                            item.print_option.stock_quantity = max(
+                                item.print_option.stock_quantity - item.quantity,
+                                0,
+                            )
+                            item.print_option.save(update_fields=["stock_quantity"])
+                        else:
+                            item.artwork.availability_status = "sold"
+                            item.artwork.save(update_fields=["availability_status"])
+                    cart.clear()
 
         return JsonResponse({"status": "received"}, status=200)
 
@@ -338,7 +407,6 @@ class StripeWebhookView(View):
 
 class PayPalCreateOrderView(View):
     """Create PayPal order and return order ID"""
-
     def post(self, request):
         cart = get_or_create_cart(request)
         if cart.items.count() == 0:
@@ -399,31 +467,32 @@ class PayPalCaptureOrderView(View):
             },
         )
 
-        if request.user.is_authenticated:
-            order.user = request.user
-            order.save()
+        if created:
+            if request.user.is_authenticated:
+                order.user = request.user
+                order.save(update_fields=["user"])
 
-        # Create order items
-        for item in cart.items.select_related("artwork", "print_option", "frame_option"):
-            print_label = item.get_print_label() if item.print_option else ""
-            frame_label = item.get_frame_label() if item.frame_option else ""
-            OrderItem.objects.create(
-                order=order,
-                artwork=item.artwork,
-                print_option_label=print_label,
-                frame_label=frame_label,
-                artwork_title=item.artwork.title,
-                artwork_price=item.unit_price,
-                quantity=item.quantity,
-                subtotal=item.subtotal,
-            )
-            if item.print_option:
-                po = item.print_option
-                po.stock_quantity = max(po.stock_quantity - item.quantity, 0)
-                po.save()
-            else:
-                item.artwork.availability_status = "reserved"
-                item.artwork.save()
+            for item in cart.items.select_related("artwork", "print_option", "frame_option"):
+                print_label = item.get_print_label() if item.print_option else ""
+                frame_label = item.get_frame_label() if item.frame_option else ""
+                OrderItem.objects.create(
+                    order=order,
+                    artwork=item.artwork,
+                    print_option_label=print_label,
+                    frame_label=frame_label,
+                    artwork_title=item.artwork.title,
+                    artwork_price=item.unit_price,
+                    quantity=item.quantity,
+                    subtotal=item.subtotal,
+                )
+                if item.print_option:
+                    po = item.print_option
+                    po.stock_quantity = max(po.stock_quantity - item.quantity, 0)
+                    po.save(update_fields=["stock_quantity"])
+                else:
+                    item.artwork.availability_status = "sold"
+                    item.artwork.save(update_fields=["availability_status"])
+            cart.clear()
 
         cart.clear()
 

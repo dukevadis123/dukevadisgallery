@@ -55,3 +55,30 @@ Production media storage can use Cloudinary for persistent uploads:
 
 Once `CLOUDINARY_URL` is present, Django uses Cloudinary instead of local
 filesystem storage for new uploads.
+
+## Stripe payments
+
+The checkout already creates Stripe Checkout Sessions and records confirmed
+orders in Django Admin. To activate it:
+
+1. Create or sign in to a Stripe account at <https://dashboard.stripe.com/>.
+2. In Stripe, complete account activation, add payout/bank details, and verify
+   the business identity details requested in the dashboard.
+3. For a test, open Developers > API keys and copy a `pk_test_*` publishable key
+   and `sk_test_*` secret key. Never place these keys in source control.
+4. In local `.env`, set `STRIPE_MODE=test`, `STRIPE_PUBLISHABLE_KEY`,
+   `STRIPE_SECRET_KEY`, and `STRIPE_WEBHOOK_SECRET`.
+5. In Railway, add the same variables to the web service. Use live `pk_live_*`
+   and `sk_live_*` keys and set `STRIPE_MODE=live` only after Stripe account
+   activation is complete.
+6. In Stripe Developers > Webhooks, add:
+   `https://YOUR-SITE-DOMAIN/orders/webhook/stripe/`
+   Listen for `checkout.session.completed` and copy the generated signing secret
+   into `STRIPE_WEBHOOK_SECRET`.
+7. Redeploy, open the checkout, and run a test card payment before enabling live
+   sales. Keep test and live keys separate.
+
+Stripe automatically handles card processing and transfers; Django stores the
+payment intent, order status, customer address, and purchased items. This does
+not itself configure tax, refunds, payout schedules, or shipping rules in
+Stripe; verify those settings in the Stripe dashboard.
