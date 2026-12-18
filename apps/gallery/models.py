@@ -172,7 +172,11 @@ class Artwork(models.Model):
         if "cloudinary" in self.main_image.storage.__class__.__module__.lower():
             return self.main_image.url
         base, ext = os.path.splitext(self.main_image.url)
-        return f"{base}_thumb.webp"
+        thumb_url = f"{base}_thumb.webp"
+        thumb_name = f"{os.path.splitext(self.main_image.name)[0]}_thumb.webp"
+        if self.main_image.storage.exists(thumb_name):
+            return thumb_url
+        return self.main_image.url
 
     # ---- Pricing Logic ----
 
@@ -490,7 +494,11 @@ class ArtworkImage(models.Model):
         if "cloudinary" in self.image.storage.__class__.__module__.lower():
             return self.image.url
         base, ext = os.path.splitext(self.image.url)
-        return f"{base}_thumb.webp"
+        thumb_url = f"{base}_thumb.webp"
+        thumb_name = f"{os.path.splitext(self.image.name)[0]}_thumb.webp"
+        if self.image.storage.exists(thumb_name):
+            return thumb_url
+        return self.image.url
 
 
 # Exhibition Models (defined after Artwork to avoid circular reference issues)

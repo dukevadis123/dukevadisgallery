@@ -12,6 +12,12 @@ from apps.gallery.models import (
     ExhibitionGallery,
     HomeBanner,
 )
+from apps.gallery.image_utils import resolve_media_name
+from django.conf import settings
+
+
+def resolve_fixture_media_name(value):
+    return resolve_media_name(value, settings.MEDIA_ROOT)
 
 
 class Command(BaseCommand):
@@ -34,7 +40,7 @@ class Command(BaseCommand):
                     "role": "admin",
                     "is_staff": True,
                     "is_active": True,
-                    "profile_picture": profile["profile_picture"],
+                    "profile_picture": resolve_fixture_media_name(profile["profile_picture"]),
                     "bio": profile["bio"],
                     "phone": profile["phone"],
                     "website": profile["website"],
@@ -57,7 +63,7 @@ class Command(BaseCommand):
         artwork_by_slug = {}
         for item in fixture["artworks"]:
             values = {field: item[field] for field in artwork_fields}
-            values["main_image"] = item["main_image"]
+            values["main_image"] = resolve_fixture_media_name(item["main_image"])
             artwork, _ = Artwork.objects.update_or_create(
                 slug=item["slug"],
                 defaults=values,
@@ -70,7 +76,7 @@ class Command(BaseCommand):
                 for field in ("title", "description", "featured", "order")
             }
             if item.get("cover_image"):
-                values["cover_image"] = item["cover_image"]
+                values["cover_image"] = resolve_fixture_media_name(item["cover_image"])
             collection, _ = Collection.objects.update_or_create(
                 slug=item["slug"],
                 defaults=values,
@@ -94,7 +100,7 @@ class Command(BaseCommand):
             ]
             values = {field: item[field] for field in fields}
             if item.get("cover_image"):
-                values["cover_image"] = item["cover_image"]
+                values["cover_image"] = resolve_fixture_media_name(item["cover_image"])
             exhibition, _ = Exhibition.objects.update_or_create(
                 slug=item["slug"],
                 defaults=values,
@@ -103,7 +109,7 @@ class Command(BaseCommand):
             for gallery_item in item.get("gallery_images", []):
                 ExhibitionGallery.objects.create(
                     exhibition=exhibition,
-                    image=gallery_item["image"],
+                    image=resolve_fixture_media_name(gallery_item["image"]),
                     caption=gallery_item["caption"],
                     order=gallery_item["order"],
                 )
@@ -116,7 +122,7 @@ class Command(BaseCommand):
                 artwork=artwork,
                 order=item["order"],
                 defaults={
-                    "image": item["image"],
+                    "image": resolve_fixture_media_name(item["image"]),
                     "caption": item["caption"],
                 },
             )
