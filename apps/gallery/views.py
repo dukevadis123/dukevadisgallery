@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views import View
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView, TemplateView
@@ -62,7 +63,7 @@ class HomePageView(TemplateView):
         context["upcoming_exhibitions"] = Exhibition.objects.filter(
             is_active=True
         ).filter(
-            start_date__gte=models.functions.Now()
+            end_date__gte=timezone.now().date()
         ).order_by('start_date')[:3]
         context["categories"] = CategoryChoices.choices
         return context
@@ -235,13 +236,16 @@ def toggle_favorite(request):
 
 
 class ExhibitionListView(ListView):
-    """List all active exhibitions"""
+    """List active upcoming projects and exhibitions."""
     model = Exhibition
     template_name = "gallery/exhibitions.html"
     context_object_name = "exhibitions"
 
     def get_queryset(self):
-        return Exhibition.objects.filter(is_active=True).order_by('-start_date')
+        return Exhibition.objects.filter(
+            is_active=True,
+            end_date__gte=timezone.now().date(),
+        ).order_by('start_date')
 
 
 class ExhibitionDetailView(DetailView):

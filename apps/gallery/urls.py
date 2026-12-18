@@ -9,6 +9,7 @@ urlpatterns = [
     path('collections/<slug:slug>/', views.CollectionDetailView.as_view(), name='collection_detail'),
     path('favorites/', views.FavoritesView.as_view(), name='favorites'),
     path('exhibition/', views.VirtualExhibitionView.as_view(), name='exhibition'),
+    path('upcoming-projects/', views.ExhibitionListView.as_view(), name='upcoming_projects'),
     path('exhibitions/', views.ExhibitionListView.as_view(), name='exhibitions'),
     path('exhibitions/<slug:slug>/', views.ExhibitionDetailView.as_view(), name='exhibition_detail'),
     path('api/favorite/toggle/', views.toggle_favorite, name='toggle-favorite'),

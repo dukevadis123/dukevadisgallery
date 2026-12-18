@@ -1,12 +1,12 @@
 {% extends "luxe_base.html" %}
 {% load static %}
-{% block title %}Exhibitions – DukeVadis{% endblock %}
+{% block title %}Upcoming Projects – DukeVadis{% endblock %}
 {% block meta %}
-  <meta name="description" content="Explore upcoming and current exhibitions at DukeVadis Gallery.">
+  <meta name="description" content="Explore upcoming projects and exhibitions at DukeVadis Gallery.">
   <link rel="canonical" href="{{ meta.canonical }}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Exhibitions – DukeVadis">
-  <meta property="og:description" content="Explore upcoming and current exhibitions at DukeVadis Gallery.">
+  <meta property="og:title" content="Upcoming Projects – DukeVadis">
+  <meta property="og:description" content="Explore upcoming projects and exhibitions at DukeVadis Gallery.">
   <meta property="og:url" content="{{ meta.canonical }}">
   <meta property="og:site_name" content="{{ meta.site_name }}">
 {% endblock %}
@@ -16,9 +16,9 @@
   <!-- Hero Section -->
   <div class="max-w-7xl mx-auto px-6 mb-16" data-animate="fade-up">
     <div class="text-center">
-      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4 font-accent">Events</p>
-      <h1 class="text-5xl md:text-7xl font-display text-white mb-6">Exhibitions</h1>
-      <p class="text-gray-400 text-lg max-w-2xl mx-auto">Discover our curated exhibitions featuring original works by Duke Vadis.</p>
+      <p class="text-luxury-gold uppercase tracking-[0.3em] text-xs mb-4 font-accent">In the Making</p>
+      <h1 class="text-5xl md:text-7xl font-display text-white mb-6">Upcoming Projects</h1>
+      <p class="text-gray-400 text-lg max-w-2xl mx-auto">Discover future exhibitions, installations, collaborations, and creative projects from Duke Vadis.</p>
     </div>
   </div>
 
@@ -59,7 +59,7 @@
                 <div class="overlay rounded-2xl">
                   <div class="overlay-content">
                     <span class="inline-block px-3 py-1 glass rounded-full text-luxury-gold text-xs uppercase tracking-wider mb-3">
-                      View Exhibition
+                      View Project
                     </span>
                     <h3 class="text-white font-display text-xl mb-2">{{ exhibition.title }}</h3>
                     <p class="text-gray-300 text-sm">{{ exhibition.venue_name|default:"Online Exhibition" }}</p>
@@ -81,8 +81,8 @@
       <!-- Empty State -->
       <div class="text-center py-24">
         <div class="text-8xl mb-6 opacity-30">&#128218;</div>
-        <p class="text-gray-500 text-xl mb-4">No exhibitions available at the moment</p>
-        <p class="text-gray-600">Check back soon for upcoming events!</p>
+        <p class="text-gray-500 text-xl mb-4">No upcoming projects available at the moment</p>
+        <p class="text-gray-600">Check back soon for new exhibitions and creative projects.</p>
         <a href="{% url 'gallery:list' %}" class="inline-flex items-center gap-2 text-luxury-gold hover:text-luxury-gold-light transition-colors mt-6">
           Browse Collection <i class="fas fa-arrow-right"></i>
         </a>

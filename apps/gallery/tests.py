@@ -1,9 +1,12 @@
 import re
+from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 
-from .models import HomeBanner
+from django.utils import timezone
+
+from .models import Exhibition, HomeBanner
 
 
 class HomeBannerTests(TestCase):
@@ -48,3 +51,46 @@ class HomeBannerTests(TestCase):
         carousel_position = response.content.index(b'data-art-carousel')
         navigation_position = response.content.index(b'id="navbar"')
         self.assertLess(carousel_position, navigation_position)
+
+
+class UpcomingProjectsTests(TestCase):
+    def setUp(self):
+        today = timezone.now().date()
+        self.upcoming = Exhibition.objects.create(
+            title="Future Collection",
+            start_date=today + timedelta(days=14),
+            end_date=today + timedelta(days=21),
+            venue_name="Gallery One",
+            venue_address="1 Art Street",
+        )
+        self.ongoing = Exhibition.objects.create(
+            title="Current Installation",
+            start_date=today - timedelta(days=2),
+            end_date=today,
+            venue_name="Gallery Two",
+            venue_address="2 Art Street",
+        )
+        self.past = Exhibition.objects.create(
+            title="Past Exhibition",
+            start_date=today - timedelta(days=30),
+            end_date=today - timedelta(days=1),
+            venue_name="Gallery Three",
+            venue_address="3 Art Street",
+        )
+        self.inactive = Exhibition.objects.create(
+            title="Hidden Project",
+            start_date=today + timedelta(days=7),
+            end_date=today + timedelta(days=10),
+            venue_name="Gallery Four",
+            venue_address="4 Art Street",
+            is_active=False,
+        )
+
+    def test_upcoming_projects_page_excludes_past_and_inactive_projects(self):
+        response = self.client.get("/gallery/upcoming-projects/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Future Collection")
+        self.assertContains(response, "Current Installation")
+        self.assertNotContains(response, "Past Exhibition")
+        self.assertNotContains(response, "Hidden Project")
