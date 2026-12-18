@@ -76,6 +76,31 @@
             <span>@{{ profile_user.instagram_handle }}</span>
           </a>
           {% endif %}
+          {% if profile_user.youtube_url %}
+          <a href="{{ profile_user.youtube_url }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">
+            <i class="fab fa-youtube text-luxury-gold"></i><span>YouTube</span>
+          </a>
+          {% endif %}
+          {% if profile_user.rumble_url %}
+          <a href="{{ profile_user.rumble_url }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">
+            <i class="fas fa-play text-luxury-gold"></i><span>Rumble</span>
+          </a>
+          {% endif %}
+          {% if profile_user.x_url %}
+          <a href="{{ profile_user.x_url }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">
+            <i class="fab fa-x-twitter text-luxury-gold"></i><span>X</span>
+          </a>
+          {% endif %}
+          {% if profile_user.instagram_url %}
+          <a href="{{ profile_user.instagram_url }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">
+            <i class="fab fa-instagram text-luxury-gold"></i><span>Instagram</span>
+          </a>
+          {% endif %}
+          {% if profile_user.facebook_url %}
+          <a href="{{ profile_user.facebook_url }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-gray-500 hover:text-luxury-gold text-sm transition-colors duration-300">
+            <i class="fab fa-facebook-f text-luxury-gold"></i><span>Facebook</span>
+          </a>
+          {% endif %}
         </div>
       </div>
       <div data-animate="scale-in" class="order-1 lg:order-2">

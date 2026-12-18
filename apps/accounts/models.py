@@ -53,6 +53,26 @@ class User(AbstractBaseUser, PermissionsMixin):
         blank=True,
         help_text="Instagram username (without @)"
     )
+    youtube_url = models.URLField(
+        blank=True,
+        help_text="Full YouTube channel URL"
+    )
+    rumble_url = models.URLField(
+        blank=True,
+        help_text="Full Rumble channel URL"
+    )
+    x_url = models.URLField(
+        blank=True,
+        help_text="Full X profile URL"
+    )
+    instagram_url = models.URLField(
+        blank=True,
+        help_text="Full Instagram profile URL"
+    )
+    facebook_url = models.URLField(
+        blank=True,
+        help_text="Full Facebook profile or page URL"
+    )
     years_experience = models.PositiveIntegerField(
         default=0,
         help_text="Years of experience as an artist"

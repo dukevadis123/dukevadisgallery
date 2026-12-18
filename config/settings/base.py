@@ -65,6 +65,7 @@ TEMPLATES = [
                 "apps.gallery.context_processors.categories",
                 "apps.gallery.context_processors.seo_meta",
                 "apps.gallery.context_processors.cart_count",
+                "apps.gallery.context_processors.social_links",
             ],
         },
     },

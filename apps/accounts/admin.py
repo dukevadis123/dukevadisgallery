@@ -18,6 +18,10 @@ class UserAdmin(BaseUserAdmin):
             "fields": ("bio", "phone", "location", "website", "instagram_handle", "years_experience", "specialty"),
             "classes": ("collapse",),
         }),
+        (_("Social Media"), {
+            "fields": ("youtube_url", "rumble_url", "x_url", "instagram_url", "facebook_url"),
+            "classes": ("collapse",),
+        }),
         (
             _("Permissions"),
             {

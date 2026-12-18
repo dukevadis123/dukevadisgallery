@@ -628,18 +628,31 @@
           <p class="text-gray-500 text-sm leading-relaxed mt-6">Where art transcends boundaries. A curated collection of exceptional works that inspire and transform.</p>
           <!-- Social Icons -->
           <div class="flex gap-3 mt-8">
-            <a href="#" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
+            {% if social_links.youtube %}
+            <a href="{{ social_links.youtube }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
+              <i class="fab fa-youtube text-lg"></i>
+            </a>
+            {% endif %}
+            {% if social_links.rumble %}
+            <a href="{{ social_links.rumble }}" target="_blank" rel="noopener noreferrer" aria-label="Rumble" title="Rumble" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
+              <i class="fas fa-play text-base"></i>
+            </a>
+            {% endif %}
+            {% if social_links.x %}
+            <a href="{{ social_links.x }}" target="_blank" rel="noopener noreferrer" aria-label="X" title="X" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
+              <i class="fab fa-x-twitter text-lg"></i>
+            </a>
+            {% endif %}
+            {% if social_links.instagram %}
+            <a href="{{ social_links.instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
               <i class="fab fa-instagram text-lg"></i>
             </a>
-            <a href="#" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
-              <i class="fab fa-twitter text-lg"></i>
+            {% endif %}
+            {% if social_links.facebook %}
+            <a href="{{ social_links.facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
+              <i class="fab fa-facebook-f text-lg"></i>
             </a>
-            <a href="#" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
-              <i class="fab fa-linkedin-in text-lg"></i>
-            </a>
-            <a href="#" class="glass w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-luxury-gold hover:border-luxury-gold/50 transition-all duration-300 hover:-translate-y-1">
-              <i class="fab fa-tiktok text-lg"></i>
-            </a>
+            {% endif %}
           </div>
         </div>
         

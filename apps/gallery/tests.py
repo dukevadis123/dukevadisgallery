@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.contrib.auth import get_user_model
 
 from django.utils import timezone
 
@@ -94,3 +95,32 @@ class UpcomingProjectsTests(TestCase):
         self.assertContains(response, "Current Installation")
         self.assertNotContains(response, "Past Exhibition")
         self.assertNotContains(response, "Hidden Project")
+
+
+class SocialLinksTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.profile = User.objects.create_user(
+            email="artist@example.com",
+            full_name="Test Artist",
+            password="test-password",
+            role="admin",
+            youtube_url="https://youtube.com/@testartist",
+            rumble_url="https://rumble.com/c/testartist",
+            x_url="https://x.com/testartist",
+            instagram_url="https://instagram.com/testartist",
+            facebook_url="https://facebook.com/testartist",
+        )
+
+    def test_social_links_are_rendered_in_footer_and_profile(self):
+        response = self.client.get("/")
+        self.assertContains(response, "https://youtube.com/@testartist")
+        self.assertContains(response, "https://rumble.com/c/testartist")
+        self.assertContains(response, "https://x.com/testartist")
+        self.assertContains(response, "https://instagram.com/testartist")
+        self.assertContains(response, "https://facebook.com/testartist")
+
+        response = self.client.get("/profile/")
+        self.assertContains(response, "YouTube")
+        self.assertContains(response, "Rumble")
+        self.assertContains(response, "Facebook")

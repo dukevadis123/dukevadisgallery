@@ -4,6 +4,30 @@ from .models import CategoryChoices
 from .seo import build_meta
 
 
+def social_links(request):
+    try:
+        from apps.accounts.models import User
+        profile = User.objects.filter(role="admin", is_active=True).first()
+    except Exception:
+        profile = None
+
+    if not profile:
+        return {"social_links": {}}
+
+    return {
+        "social_links": {
+            "youtube": profile.youtube_url,
+            "rumble": profile.rumble_url,
+            "x": profile.x_url,
+            "instagram": profile.instagram_url or (
+                f"https://instagram.com/{profile.instagram_handle}"
+                if profile.instagram_handle else ""
+            ),
+            "facebook": profile.facebook_url,
+        }
+    }
+
+
 def categories(request):
     return {"categories": CategoryChoices.choices}
 
