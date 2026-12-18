@@ -78,6 +78,18 @@ orders in Django Admin. To activate it:
 7. Redeploy, open the checkout, and run a test card payment before enabling live
    sales. Keep test and live keys separate.
 
+### Local test setup
+
+From the project directory, run:
+
+```powershell
+python manage.py configure_stripe_test
+```
+
+The command securely prompts for a `pk_test_*` key, `sk_test_*` key, and optional
+test webhook signing secret, then saves them to the ignored `.env` file. Do not
+paste secret keys into source files or Git commits.
+
 Stripe automatically handles card processing and transfers; Django stores the
 payment intent, order status, customer address, and purchased items. This does
 not itself configure tax, refunds, payout schedules, or shipping rules in
